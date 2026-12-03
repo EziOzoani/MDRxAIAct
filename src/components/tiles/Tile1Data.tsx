@@ -34,6 +34,7 @@ import { SHIELD_RULES, type ShieldEffect, type ShieldEffectTarget } from '@/conf
 import { RedactionStrip } from './RedactionStrip';
 import { TileBanner } from './TileBanner';
 import { cn } from '@/lib/utils';
+import { InfoNugget } from '../nuggets/InfoNugget';
 
 interface Tile1DataProps {
   regState: RegState;
@@ -306,6 +307,7 @@ export function Tile1Data({
                   <h3 className="flex items-center gap-2 text-lg font-bold text-foreground truncate">
                     <Database className="h-4 w-4 text-primary shrink-0" />
                     The Data Behind Your Result
+                    <InfoNugget id="hood" />
                   </h3>
                   <p className={cn(
                     'text-xs truncate',

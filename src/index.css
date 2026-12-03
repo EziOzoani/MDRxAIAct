@@ -205,3 +205,13 @@
     50% { transform: translateY(-5px); }
   }
 }
+
+/* (i) info buttons: a soft glow so they are noticed; static for reduced motion */
+@keyframes nugget-glow {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.45); }
+  50% { box-shadow: 0 0 0 7px hsl(var(--primary) / 0); }
+}
+.info-nugget-btn { animation: nugget-glow 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .info-nugget-btn { animation: none; box-shadow: 0 0 0 3px hsl(var(--primary) / 0.25); }
+}

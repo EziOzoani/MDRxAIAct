@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Button } from '../ui/button';
 import { ChevronDown } from 'lucide-react';
+import { InfoNugget } from '../nuggets/InfoNugget';
 
 export type VizMode = 'reactive-bear' | 'shields' | 'thermometer';
 
@@ -99,10 +100,7 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
             Can you tell a real tattoo from temporary tattoo?
             <span className="mt-1 block font-semibold text-foreground">
               So can an AI ... sometimes.
-            </span>
-            <span className="mt-3 block text-base md:text-lg">
-              Toggle the protections that the MDR and the AI Act require on and off,
-              and see the difference yourself.
+              <InfoNugget id="welcome" className="ml-2" />
             </span>
           </motion.p>
 

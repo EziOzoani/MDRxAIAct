@@ -41,6 +41,7 @@ const CAPTURE_SIZE = 640;
 const CONFIDENCE_THRESHOLD = 0.5;
 
 import type { Perspective } from '@/pages/Index';
+import { InfoNugget } from '../nuggets/InfoNugget';
 
 interface PhotoCaptureSectionProps {
   userName: string;
@@ -476,7 +477,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                 <>
                   {/* Example images */}
                   <div>
-                    <h3 className="text-lg font-semibold mb-3">Try an example:</h3>
+                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">Try an example: <InfoNugget id="image" /></h3>
                     <div className="grid grid-cols-3 gap-3">
                       {exampleImages.map((example) => (
                         <button
