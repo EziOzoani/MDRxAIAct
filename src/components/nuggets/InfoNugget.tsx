@@ -13,6 +13,7 @@
  *   Tile1Data, Tile3Model (one insert each)
  *
  * Changes:
+ *   2026-12-04: Food for thought shown first; notes can carry a takeaway and hide the tag pill.
  *   2026-12-03: Initial. Additive only: it reads nothing from, and writes nothing to, app state.
  *   It announces which pop-up is open through a window event so StoryStrip can
  *   highlight the matching step.
@@ -92,6 +93,8 @@ export function InfoNugget({ id, className }: { id: NuggetId; className?: string
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const width = Math.min(560, vw - MARGIN * 2);
+    // Measure at the final width, otherwise narrow screens get a too-short height on the first pass.
+    pop.style.width = `${width}px`;
     const h = pop.offsetHeight;
     const cx = r.left + r.width / 2;
     const left = Math.min(Math.max(cx - 56, MARGIN), vw - width - MARGIN);
@@ -222,13 +225,28 @@ export function InfoNugget({ id, className }: { id: NuggetId; className?: string
           >
             &#10005;
           </button>
-          <span className="inline-block rounded-full border border-primary/30 bg-primary/10 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary">
-            {nugget.tag}
-          </span>
+          {!(nugget.kind === 'note' && nugget.hideTag) && (
+            <span className="inline-block rounded-full border border-primary/30 bg-primary/10 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary">
+              {nugget.tag}
+            </span>
+          )}
           {nugget.kind === 'note' ? (
-            <div className="mt-3 flex items-start gap-3 pr-6">
-              {!bigBear && <img src={smallBear} alt="" aria-hidden="true" className="h-14 w-auto shrink-0" />}
-              <p>{nugget.text}</p>
+            <div className="pr-6">
+              {nugget.takeaway && (
+                <div className={cn('flex items-start gap-3', !nugget.hideTag && 'mt-3')}>
+                  {!nugget.text && !bigBear && <img src={smallBear} alt="" aria-hidden="true" className="h-14 w-auto shrink-0" />}
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Food for thought</p>
+                    <p>{nugget.takeaway}</p>
+                  </div>
+                </div>
+              )}
+              {nugget.text && (
+                <div className="mt-3 flex items-start gap-3">
+                  {!bigBear && <img src={smallBear} alt="" aria-hidden="true" className="h-14 w-auto shrink-0" />}
+                  <p>{nugget.text}</p>
+                </div>
+              )}
             </div>
           ) : (
             <div className="pr-1">
@@ -238,9 +256,9 @@ export function InfoNugget({ id, className }: { id: NuggetId; className?: string
               </div>
               <dl className="mt-3 space-y-2">
                 {([
+                  ['Food for thought', nugget.takeaway],
                   ['You already have', nugget.have],
                   ['The law adds', nugget.adds],
-                  ['Food for thought', nugget.takeaway],
                   ['Did you know?', nugget.know],
                 ] as const).map(([k, v]) => (
                   <div key={k}>
