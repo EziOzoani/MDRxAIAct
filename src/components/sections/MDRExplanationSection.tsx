@@ -5,6 +5,7 @@ import { ArrowRight, Map, MessageCircle, Layers, Shield, Thermometer, AlertTrian
 import type { VizMode } from './HeroSection';
 import { allProtections, type RegState } from '../RegulationMenu';
 import { cn } from '@/lib/utils';
+import { InfoNugget } from '../nuggets/InfoNugget';
 
 // Helper to get protection info
 const getProtectionInfo = (id: string) => allProtections.find(p => p.id === id);
@@ -138,6 +139,7 @@ export function MDRExplanationSection({ onContinue, vizMode = 'reactive-bear', r
             Let's Continue
             <ArrowRight className="ml-2 w-5 h-5" />
           </Button>
+          <InfoNugget id="explanation" className="ml-4 self-center" />
         </motion.div>
       </div>
     </section>

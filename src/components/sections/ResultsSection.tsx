@@ -7,6 +7,7 @@ import type { VizMode } from './HeroSection';
 import { allProtections, type RegState } from '../RegulationMenu';
 import { ProtectionGate } from '../ProtectionGate';
 import type { Perspective } from '@/pages/Index';
+import { InfoNugget } from '../nuggets/InfoNugget';
 
 // Helper to get protection info
 const getProtectionInfo = (id: string) => allProtections.find(p => p.id === id);
@@ -187,7 +188,7 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                         </span>
                       </div>
                       <div>
-                        <p className="text-lg text-muted-foreground">Confidence</p>
+                        <p className="text-lg text-muted-foreground flex items-center gap-2">Confidence <InfoNugget id="results" /></p>
                         <p className={`text-2xl font-bold ${
                           confidenceBand === 'High' ? 'text-emerald-600 dark:text-emerald-400'
                             : confidenceBand === 'Medium' ? 'text-amber-600 dark:text-amber-400'
@@ -403,6 +404,9 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                       </p>
                     </div>
                   )}
+                  <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground">
+                    About these two buttons <InfoNugget id="confirm" />
+                  </div>
                   <div className="flex flex-col sm:flex-row gap-4">
                     <Button
                       onClick={onConfirm}

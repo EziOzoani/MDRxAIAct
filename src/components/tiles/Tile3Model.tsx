@@ -38,6 +38,7 @@ import { useCheckpointNeighbours } from '@/hooks/useCheckpointNeighbours';
 import type { SimTier } from '@/hooks/useKnnSimilarity';
 import { RedactionStrip } from './RedactionStrip';
 import { cn } from '@/lib/utils';
+import { InfoNugget } from '../nuggets/InfoNugget';
 
 interface Tile3ModelProps {
   appliedProtections: string[];
@@ -345,6 +346,7 @@ export function Tile3Model({
                   <h3 className="flex items-center gap-2 text-lg font-bold text-foreground truncate">
                     <Microscope className="h-4 w-4 text-accent shrink-0" />
                     How the Model Learned Your Image
+                    <InfoNugget id="hood" />
                   </h3>
                   <p className={cn(
                     'text-xs truncate',
