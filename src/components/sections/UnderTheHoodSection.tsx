@@ -268,7 +268,7 @@ export function UnderTheHoodSection({ userName, onCardExpandedChange, regState =
 
         <div className="border-t border-border/70">
           <div className="container mx-auto px-6 py-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Copyright © 2025 appliedAI Institute for Europe gGmbH, licensed under the{' '}
+            Copyright © 2026 appliedAI Institute for Europe gGmbH, licensed under the{' '}
             <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline" style={{ color: ACCENT }}>CC BY-SA 4.0 license</a>
             {' · '}
             <a href="https://practical-ai-act.eu/latest/imprint/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline" style={{ color: ACCENT }}>Imprint</a>
