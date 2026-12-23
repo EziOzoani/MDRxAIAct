@@ -22,6 +22,7 @@
  *   - src/components/sections/UnderTheHoodSection.tsx
  *
  * Changes:
+ *   2026-12-22: All visible text moved to the i18n layer (hood.ts); numbers use num().
  *   2026-05-18: Initial — resting / expanded / flipped, frost progression,
  *               confidence chart, shield-reactive regulatory flip-back.
  */
@@ -39,6 +40,8 @@ import type { SimTier } from '@/hooks/useKnnSimilarity';
 import { RedactionStrip } from './RedactionStrip';
 import { cn } from '@/lib/utils';
 import { InfoNugget } from '../nuggets/InfoNugget';
+import { useI18n } from '@/i18n/LanguageContext';
+import type { MessageKey } from '@/i18n';
 
 interface Tile3ModelProps {
   appliedProtections: string[];
@@ -54,6 +57,7 @@ interface Tile3ModelProps {
   checkpoints?: TierCheckpoints | null;
 }
 
+const DE_CLASS_OK = new Set(['real_tattoo', 'sticker_tattoo', 'pen_drawn', 'not_tattoo']);
 const CLASS_DISPLAY: Record<string, string> = {
   real_tattoo: 'real_tattoo',
   sticker_tattoo: 'sticker',
@@ -78,11 +82,11 @@ function blurForConfidence(c: number): number {
 // Per-phase decoration: short label + colour for the small tag under each
 // epoch tile. "drift" gets red so the eye lands on the failure at the right
 // moment in the row.
-const PHASE_META: Record<FakeDriftEpoch['phase'], { label: string; color: string }> = {
-  warmup:   { label: 'warming up',  color: '#94a3b8' },
-  learning: { label: 'learning',    color: '#3b82f6' },
-  peak:     { label: 'performing',  color: '#22c55e' },
-  drift:    { label: 'drifting',    color: '#ef4444' },
+const PHASE_META: Record<FakeDriftEpoch['phase'], { labelKey: MessageKey; color: string }> = {
+  warmup:   { labelKey: 'hood.t3.phase.warmup',   color: '#94a3b8' },
+  learning: { labelKey: 'hood.t3.phase.learning', color: '#3b82f6' },
+  peak:     { labelKey: 'hood.t3.phase.peak',     color: '#22c55e' },
+  drift:    { labelKey: 'hood.t3.phase.drift',    color: '#ef4444' },
 };
 
 /**
@@ -149,6 +153,8 @@ export function Tile3Model({
   predictedClass,
   checkpoints,
 }: Tile3ModelProps) {
+  const { t, tRich, num, lang } = useI18n();
+  const cl = (k: string) => (lang === 'de' && DE_CLASS_OK.has(k) ? t(`results.pip.class.${k}` as MessageKey) : k);
   const [state, setState] = useState<'resting' | 'expanded' | 'flipped'>('resting');
 
   // Shield effects that target the flip-back regulatory text (same system
@@ -266,13 +272,13 @@ export function Tile3Model({
           <div className="rounded-full border-2 border-accent/40 bg-card p-5 shadow-soft">
             <Brain className="h-10 w-10 text-accent" />
           </div>
-          <span className="text-2xl font-extrabold tracking-[0.35em] text-accent">MODEL</span>
+          <span className="text-2xl font-extrabold tracking-[0.35em] text-accent">{t('hood.t3.cardTitle')}</span>
           <motion.span
             animate={{ opacity: [0.5, 1, 0.5] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
             className="text-xs font-medium text-muted-foreground"
           >
-            tap to reveal →
+            {t('hood.tapToReveal')}
           </motion.span>
         </div>
 
@@ -310,7 +316,7 @@ export function Tile3Model({
           <button
             onClick={() => setState('resting')}
             className="absolute -top-3 -right-3 z-10 rounded-full border border-border bg-muted p-2 text-foreground/80 shadow-soft hover:bg-muted/70"
-            aria-label="Close"
+            aria-label={t('hood.close')}
           >
             <X className="h-4 w-4" />
           </button>
@@ -345,7 +351,7 @@ export function Tile3Model({
                 <div className="min-w-0">
                   <h3 className="flex items-center gap-2 text-lg font-bold text-foreground truncate">
                     <Microscope className="h-4 w-4 text-accent shrink-0" />
-                    How the Model Learned Your Image
+                    {t('hood.t3.title')}
                     <InfoNugget id="hood" />
                   </h3>
                   <p className={cn(
@@ -353,8 +359,8 @@ export function Tile3Model({
                     sealed ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400',
                   )}>
                     {sealed
-                      ? 'Monitored, drift caught before shipping.'
-                      : 'Unmonitored, drift visible below.'}
+                      ? t('hood.t3.statusSealed')
+                      : t('hood.t3.statusBroken')}
                   </p>
                 </div>
               </div>
@@ -369,10 +375,10 @@ export function Tile3Model({
                       ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                       : 'bg-red-600 text-white hover:bg-red-700',
                   )}
-                  title={sealed ? 'Break the seal, see drift' : 'Reseal, hide drift'}
+                  title={sealed ? t('hood.t3.breakTitle') : t('hood.t3.resealTitle')}
                 >
                   <Shield className="h-3.5 w-3.5" />
-                  {sealed ? 'Show drift' : 'Hide drift'}
+                  {sealed ? t('hood.t3.showDrift') : t('hood.t3.hideDrift')}
                 </button>
               )}
             </div>
@@ -382,48 +388,24 @@ export function Tile3Model({
               <div className="mb-4 flex items-start gap-2 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <div>
-                  {declinedAfterPeak ? (
-                    <>
-                      <span className="font-semibold">
-                        Confidence peaked at epoch {peakEpoch.epoch}, then fell.
-                      </span>{' '}
-                      Training continued to epoch {finalEpoch.epoch}, where this image
-                      scored{' '}
-                      <span className="font-mono">
-                        {(finalEpoch.confidence * 100).toFixed(0)}%
-                      </span>{' '}
-                      — {(confidenceDrop * 100).toFixed(0)} points below its best.
-                      {classFlipped && flipEpoch && (
-                        <>
-                          {' '}It also changed its mind at epoch {flipEpoch.epoch},
-                          from {firstLabel} to {flipEpoch.predictedLabel}.
-                        </>
-                      )}{' '}
-                      Ship the last checkpoint without a held-out set and you would
-                      never know.
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-semibold">
-                        No decline measured for this image.
-                      </span>{' '}
-                      Confidence rose to{' '}
-                      <span className="font-mono">
-                        {(finalEpoch.confidence * 100).toFixed(0)}%
-                      </span>{' '}
-                      by epoch {finalEpoch.epoch} across the {driftEpochs.length}{' '}
-                      checkpoints trained.
-                      {classFlipped && flipEpoch ? (
-                        <>
-                          {' '}But it changed its mind at epoch {flipEpoch.epoch},
-                          from {firstLabel} to {flipEpoch.predictedLabel} — the
-                          answer you get depends on when training stopped.
-                        </>
-                      ) : (
-                        <> A longer run would be needed to show over-training on
-                        this photo.</>
-                      )}
-                    </>
+                  {tRich(
+                    declinedAfterPeak
+                      ? (classFlipped && flipEpoch ? 'hood.t3.warn.declinedFlip' : 'hood.t3.warn.declined')
+                      : (classFlipped && flipEpoch ? 'hood.t3.warn.flatFlip' : 'hood.t3.warn.flat'),
+                    {
+                      s: c => <span className="font-semibold">{c}</span>,
+                      m: c => <span className="font-mono">{c}</span>,
+                    },
+                    {
+                      peak: peakEpoch.epoch,
+                      final: finalEpoch.epoch,
+                      pct: num(finalEpoch.confidence * 100, 0),
+                      drop: num(confidenceDrop * 100, 0),
+                      count: driftEpochs.length,
+                      flipEpoch: flipEpoch?.epoch ?? '',
+                      from: cl(firstLabel ?? ''),
+                      to: cl(flipEpoch?.predictedLabel ?? ''),
+                    },
                   )}
                 </div>
               </div>
@@ -436,7 +418,7 @@ export function Tile3Model({
                   transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
                   className="h-8 w-8 rounded-full border-2 border-border border-t-accent"
                 />
-                <p className="text-sm text-muted-foreground">Running your image through each training checkpoint…</p>
+                <p className="text-sm text-muted-foreground">{t('hood.t3.running')}</p>
               </div>
             ) : sealed ? (
               /* SEALED: only the peak epoch shown, calm, one confident answer. */
@@ -495,45 +477,43 @@ export function Tile3Model({
           >
             <div className="mb-4 flex items-center gap-2">
               <Shield className="h-5 w-5 text-accent" />
-              <h3 className="text-xl font-bold text-foreground">Why Checkpoints Matter</h3>
+              <h3 className="text-xl font-bold text-foreground">{t('hood.t3.whyTitle')}</h3>
             </div>
             <p className="mb-3 text-sm text-muted-foreground">
-              A regulator doesn't just want the final model. They want to see how it got there.
+              {t('hood.t3.regulator')}
             </p>
 
             <div className="space-y-3">
               <div className="rounded-xl border-l-4 border-accent bg-muted/40 p-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  AI Act, Article 15 (Accuracy &amp; Robustness)
+                  {t('hood.t3.aiactHead')}
                 </p>
-                <RedactionStrip active={!!flipAiActRedaction} label={flipAiActRedaction?.label}>
+                <RedactionStrip active={!!flipAiActRedaction} label={flipAiActRedaction ? t(flipAiActRedaction.labelKey) : undefined}>
                   <p className="mt-1 text-sm text-foreground/80">
-                    Accuracy, robustness and cybersecurity must be validated throughout the
-                    development lifecycle, not just measured once at the end.
+                    {t('hood.t3.aiactBody')}
                   </p>
                 </RedactionStrip>
               </div>
 
               <div className="rounded-xl border-l-4 border-primary bg-muted/40 p-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                  MDR, Annex II (Technical Documentation)
+                  {t('hood.t3.mdrHead')}
                 </p>
-                <RedactionStrip active={!!flipMdrRedaction} label={flipMdrRedaction?.label}>
+                <RedactionStrip active={!!flipMdrRedaction} label={flipMdrRedaction ? t(flipMdrRedaction.labelKey) : undefined}>
                   <p className="mt-1 text-sm text-foreground/80">
-                    Design and manufacturing documentation must include verification and
-                    validation activities at each design stage, with full traceability.
+                    {t('hood.t3.mdrBody')}
                   </p>
                 </RedactionStrip>
               </div>
 
               <div className="rounded-xl border border-border bg-muted/40 p-4">
-                <p className="text-sm font-semibold text-foreground">Checkpoints prove:</p>
+                <p className="text-sm font-semibold text-foreground">{t('hood.t3.prove')}</p>
                 <ul className="mt-1 space-y-0.5 text-sm text-foreground/80">
-                  <li>• The model converged (didn't overfit)</li>
-                  <li>• Performance improved consistently</li>
-                  <li>• No sudden degradation between stages</li>
+                  <li>{t('hood.t3.prove1')}</li>
+                  <li>{t('hood.t3.prove2')}</li>
+                  <li>{t('hood.t3.prove3')}</li>
                 </ul>
-                <p className="mt-2 text-sm font-semibold text-accent">This is your audit trail.</p>
+                <p className="mt-2 text-sm font-semibold text-accent">{t('hood.t3.audit')}</p>
               </div>
             </div>
 
@@ -543,7 +523,7 @@ export function Tile3Model({
                 className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-xs font-semibold text-foreground/80 transition-colors hover:bg-muted/70"
               >
                 <RotateCw className="h-3.5 w-3.5" />
-                tap to flip back
+                {t('hood.flipBack')}
               </button>
             </div>
           </div>
@@ -566,6 +546,7 @@ function WaxSeal({
    *  the header strip. When false (default), floats at the top-left corner. */
   inline?: boolean;
 }) {
+  const { t } = useI18n();
   const tone = sealed ? '#15803d' : '#b91c1c';
   const wrapperClass = cn(
     inline
@@ -574,8 +555,8 @@ function WaxSeal({
     onClick && 'cursor-pointer hover:scale-105 transition-transform',
   );
   const titleText = sealed
-    ? 'Sealed: post-market surveillance + drift monitoring catches drift. Click to break the seal and reveal the drift.'
-    : 'Broken: model would ship drifted. Click to re-seal, restore monitoring.';
+    ? t('hood.t3.sealTitleSealed')
+    : t('hood.t3.sealTitleBroken');
   const inner = (
     <>
       <motion.div
@@ -604,7 +585,7 @@ function WaxSeal({
         className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest text-white shadow-sm"
         style={{ backgroundColor: tone }}
       >
-        {sealed ? 'monitored' : 'unmonitored'}
+        {sealed ? t('hood.t3.monitored') : t('hood.t3.unmonitored')}
       </div>
     </>
   );
@@ -629,19 +610,21 @@ function SealedView({
   userImageUrl?: string | null;
   refUrl: string;
 }) {
+  const { t, tRich, num, lang } = useI18n();
+  const cl = (k: string) => (lang === 'de' && DE_CLASS_OK.has(k) ? t(`results.pip.class.${k}` as MessageKey) : k);
   return (
     <div className="flex flex-col items-center gap-4 py-4">
       <div className="flex items-end gap-3">
         {/* Training reference */}
         <div className="text-center">
-          <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">Training ref</p>
+          <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">{t('hood.t3.trainingRef')}</p>
           <div className="h-24 w-24 overflow-hidden rounded-lg border-2 border-emerald-300">
             <img src={refUrl} alt="" className="h-full w-full object-cover" />
           </div>
         </div>
         {/* Peak epoch, the prediction the regulator allowed to ship. */}
         <div className="text-center">
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Shipped (epoch {peakEpoch.epoch} ★)</p>
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">{t('hood.t3.shipped', { epoch: peakEpoch.epoch })}</p>
           <div className="relative h-28 w-28 overflow-hidden rounded-lg border-[3px] border-emerald-500 shadow-medium">
             {userImageUrl ? (
               <img src={userImageUrl} alt="" className="h-full w-full object-cover" />
@@ -653,13 +636,13 @@ function SealedView({
         </div>
       </div>
       <p className="text-center text-sm">
-        <span className="font-bold text-emerald-700">
-          {(peakEpoch.confidence * 100).toFixed(0)}%
-        </span>{' '}
-        confident, <span className="font-semibold">{peakEpoch.predictedLabel}</span>
+        {tRich('hood.t3.confidentLabel', {
+          p: c => <span className="font-bold text-emerald-700">{c}</span>,
+          l: c => <span className="font-semibold">{c}</span>,
+        }, { pct: num(peakEpoch.confidence * 100, 0), label: cl(peakEpoch.predictedLabel) })}
       </p>
       <p className="max-w-md text-center text-xs text-muted-foreground">
-        Post-market surveillance kept training from running past the peak. The model that shipped is the one above. Drift never reached users.
+        {t('hood.t3.sealedNote')}
       </p>
     </div>
   );
@@ -681,6 +664,7 @@ function BrokenView({
   predictedClass?: PredictedClass;
   baseURL: string;
 }) {
+  const { t, num } = useI18n();
   return (
     <>
       {/* Epoch row, paired training-ref (top) + user image (bottom). */}
@@ -693,7 +677,7 @@ function BrokenView({
           return (
             <div key={p.step} className="text-center">
               <div className="mb-1 text-[10px] font-medium text-muted-foreground">
-                Epoch {p.epoch}{isPeak ? ' ★' : ''}
+                {t('hood.t3.epochN', { n: p.epoch })}{isPeak ? ' ★' : ''}
               </div>
               <div
                 className="relative mx-auto h-14 w-14 overflow-hidden rounded-md border-2 bg-muted/30"
@@ -726,13 +710,13 @@ function BrokenView({
                 {CLASS_DISPLAY[p.predictedLabel] ?? p.predictedLabel}
               </div>
               <div className="text-[10px] text-muted-foreground">
-                {(p.confidence * 100).toFixed(0)}%
+                {t('hood.pct', { n: num(p.confidence * 100, 0) })}
               </div>
               <div
                 className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider"
                 style={{ color: meta.color }}
               >
-                {meta.label}
+                {t(meta.labelKey)}
               </div>
             </div>
           );
@@ -750,11 +734,12 @@ function BrokenView({
 
 // ─── Helper: Dog-ear flip-invite (corner curl) ───────────────────────────
 function DogEar({ visible, onFlip }: { visible: boolean; onFlip: () => void }) {
+  const { t } = useI18n();
   if (!visible) return null;   // No invitation when Explainability is off.
   return (
     <motion.button
       onClick={onFlip}
-      aria-label="Flip card, view regulatory rationale"
+      aria-label={t('hood.flipAria')}
       animate={{ y: [0, -2, 0] }}
       transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
       className="group absolute bottom-0 right-0 h-14 w-14 cursor-pointer"
@@ -774,7 +759,7 @@ function DogEar({ visible, onFlip }: { visible: boolean; onFlip: () => void }) {
         <line x1="56" y1="22" x2="22" y2="56" stroke="hsl(var(--accent))" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
       </svg>
       <span className="absolute bottom-1 right-1 text-[8px] font-bold uppercase tracking-widest text-accent group-hover:text-accent">
-        why?
+        {t('hood.why')}
       </span>
     </motion.button>
   );

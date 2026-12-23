@@ -15,11 +15,13 @@
  *     UI and feeds it the live protections array)
  *
  * Changes:
+ *   2026-12-22: i18n. Toasts carry messageKey so the text is translated when shown.
  *   2026-05-18: Initial.
  */
 
 import { useEffect, useRef, useState } from 'react';
 import { ruleFor } from '@/config/shieldRules';
+import type { MessageKey } from '@/i18n';
 
 export type ToastVariant = 'enable' | 'disable';
 
@@ -29,6 +31,8 @@ export interface ShieldToast {
   protectionId: string;
   shortLabel: string;
   message: string;
+  /** Message key for the toast text (translated when shown). */
+  messageKey: MessageKey;
   variant: ToastVariant;
   /** Wall-clock timestamp when the toast was created. */
   createdAt: number;
@@ -67,6 +71,7 @@ export function useShieldToast(appliedProtections: string[]): ShieldToast[] {
         protectionId: id,
         shortLabel: rule.shortLabel,
         message: rule.toastOnDisable,
+        messageKey: rule.toastOnDisableKey,
         variant: 'disable',
         createdAt: now,
       });
@@ -79,6 +84,7 @@ export function useShieldToast(appliedProtections: string[]): ShieldToast[] {
         protectionId: id,
         shortLabel: rule.shortLabel,
         message: rule.toastOnEnable,
+        messageKey: rule.toastOnEnableKey,
         variant: 'enable',
         createdAt: now,
       });

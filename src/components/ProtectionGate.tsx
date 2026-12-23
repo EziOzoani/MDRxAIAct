@@ -1,6 +1,14 @@
+/**
+ * Purpose:
+ *   Greys out content when its protection is off and labels it.
+ *
+ * Changes:
+ *   2026-12-22: Visible text moved to the i18n layer (src/i18n/en/flow.ts).
+ */
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldOff } from 'lucide-react';
 import { ReactNode } from 'react';
+import { useI18n } from '@/i18n/LanguageContext';
 
 interface ProtectionGateProps {
   protectionId: string;
@@ -10,6 +18,7 @@ interface ProtectionGateProps {
 }
 
 export function ProtectionGate({ protectionId, appliedProtections, label, children }: ProtectionGateProps) {
+  const { t } = useI18n();
   const isEnabled = appliedProtections.includes(protectionId);
 
   return (
@@ -41,7 +50,7 @@ export function ProtectionGate({ protectionId, appliedProtections, label, childr
             {/* PROTECTION DISABLED banner */}
             <div className="absolute top-1 right-1 flex items-center gap-1 px-2 py-0.5 bg-red-600 text-white text-[10px] font-bold rounded shadow-sm uppercase tracking-wider">
               <ShieldOff className="w-3 h-3" />
-              {label || 'Protection Disabled'}
+              {label || t('flow.gate.disabled')}
             </div>
           </motion.div>
         )}

@@ -8,6 +8,8 @@ import { allProtections, type RegState } from '../RegulationMenu';
 import { ProtectionGate } from '../ProtectionGate';
 import type { Perspective } from '@/pages/Index';
 import { InfoNugget } from '../nuggets/InfoNugget';
+import { useI18n } from '@/i18n/LanguageContext';
+import type { MessageKey } from '@/i18n';
 
 // Helper to get protection info
 const getProtectionInfo = (id: string) => allProtections.find(p => p.id === id);
@@ -24,6 +26,7 @@ interface ResultsSectionProps {
 }
 
 export function ResultsSection({ userName, onConfirm, onDecline, regState = 'both', appliedProtections = [], perspective = 'doctor', classificationResult }: ResultsSectionProps) {
+  const { t, tRich, num } = useI18n();
   // Check protections relevant to this step
   const hasIncident = appliedProtections.includes('incident');
   const hasDriftMonitor = appliedProtections.includes('drift-monitor');
@@ -34,10 +37,10 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
   // "Tattoo Detected: Yes" + 82%, which contradicted Step 2 whenever the
   // model said pen / sticker / not_tattoo.
   const DETECTION_LABELS: Record<string, string> = {
-    real_tattoo: 'Real Tattoo',
-    sticker_tattoo: 'Sticker / Temporary',
-    pen_drawn: 'Pen / Marker Drawing',
-    not_tattoo: 'No Tattoo',
+    real_tattoo: t('results.res.class.real'),
+    sticker_tattoo: t('results.res.class.sticker'),
+    pen_drawn: t('results.res.class.pen'),
+    not_tattoo: t('results.res.class.none'),
   };
   // No fabricated fallback: without a real classification there is nothing
   // honest to show, so the panel renders an empty state instead of inventing
@@ -48,6 +51,11 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
   const detectionLabel = DETECTION_LABELS[predictedClass] ?? '—';
   const confidencePct = Math.round((classificationResult?.confidence ?? 0) * 100);
   const confidenceBand = confidencePct >= 80 ? 'High' : confidencePct >= 55 ? 'Medium' : 'Low';
+  const BAND_KEYS: Record<string, MessageKey> = {
+    High: 'results.res.band.high',
+    Medium: 'results.res.band.medium',
+    Low: 'results.res.band.low',
+  };
 
   // All four class probabilities, already carried on the result. Showing them
   // is the honest version of "confidence": a headline 55% hides that the
@@ -87,7 +95,7 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
               viewport={{ once: true }}
               className="inline-block px-3 py-1 bg-accent/10 rounded-full text-accent text-sm font-semibold"
             >
-              Step 3 of 4
+              {t('results.res.step')}
             </motion.div>
 
             {/* Speech bubble positioned at 1/4 height, moved to the right */}
@@ -105,10 +113,10 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
             >
               <SpeechBubble direction="left">
                 <p className="text-lg font-semibold text-foreground">
-                  Here are your results, {userName}! 📋
+                  {t('results.res.bubbleTitle', { name: userName })}
                 </p>
                 <p className="text-muted-foreground mt-1">
-                  Please review the AI analysis and confirm if you agree with the findings.
+                  {t('results.res.bubbleBody')}
                 </p>
               </SpeechBubble>
             </motion.div>
@@ -126,14 +134,14 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
               {regState === 'neither' && (
                 <div className="absolute inset-0 bg-red-900/90 z-20 flex flex-col items-center justify-center text-white p-8">
                   <ShieldOff className="w-20 h-20 mb-4 text-red-300" />
-                  <h3 className="text-3xl font-bold mb-2">⚠️ DANGEROUS OUTPUT</h3>
-                  <p className="text-xl text-center mb-4">No regulatory protection active</p>
+                  <h3 className="text-3xl font-bold mb-2">{t('results.res.danger.title')}</h3>
+                  <p className="text-xl text-center mb-4">{t('results.res.danger.sub')}</p>
                   <div className="bg-white text-black p-6 rounded-xl text-center">
-                    <p className="text-4xl font-black">BENIGN</p>
-                    <p className="text-sm text-gray-500 mt-2">That's all you get. No confidence. No explanation. No "see a doctor".</p>
+                    <p className="text-4xl font-black">{t('results.res.danger.benign')}</p>
+                    <p className="text-sm text-gray-500 mt-2">{t('results.res.danger.note')}</p>
                   </div>
                   <p className="mt-6 text-red-200 text-center max-w-sm">
-                    A user might trust this and ignore a real melanoma. This is why regulations matter.
+                    {t('results.res.danger.warn')}
                   </p>
                 </div>
               )}
@@ -143,15 +151,15 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                 <div className="absolute top-0 left-0 right-0 bg-amber-500 text-black py-2 px-4 z-10 flex items-center justify-center gap-2">
                   <AlertTriangle className="w-5 h-5" />
                   <span className="font-bold">
-                    {regState === 'mdrOnly' ? 'Missing: AI explainability requirements' : 'Missing: Medical device clinical guidance'}
+                    {regState === 'mdrOnly' ? t('results.res.missing.xai') : t('results.res.missing.clinical')}
                   </span>
                 </div>
               )}
 
               {/* Header */}
               <div className={`p-8 bg-gradient-to-r from-primary/10 to-primary/5 border-b border-border ${(regState === 'mdrOnly' || regState === 'aiActOnly') ? 'mt-10' : ''}`}>
-                <h3 className="text-2xl font-bold text-foreground">Detection Results</h3>
-                <p className="text-lg text-muted-foreground">AI Model Analysis Report</p>
+                <h3 className="text-2xl font-bold text-foreground">{t('results.res.header.title')}</h3>
+                <p className="text-lg text-muted-foreground">{t('results.res.header.sub')}</p>
 
                 {/* Monitoring status panel removed: it restated shield state
                     already shown in the regulation menu and announced by toast,
@@ -168,7 +176,7 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                         <Check className="w-7 h-7 text-primary" />
                       </div>
                       <div>
-                        <p className="text-lg text-muted-foreground">Detection</p>
+                        <p className="text-lg text-muted-foreground">{t('results.res.detection')}</p>
                         <p className="text-2xl font-bold text-foreground">{detectionLabel}</p>
                       </div>
                     </div>
@@ -178,29 +186,29 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                   <div className={`p-6 bg-primary/5 rounded-xl border border-primary/20 ${regState === 'aiActOnly' ? 'opacity-40 relative' : ''}`}>
                     {regState === 'aiActOnly' && (
                       <div className="absolute inset-0 bg-gray-200/80 rounded-xl flex items-center justify-center">
-                        <span className="text-gray-600 font-bold text-sm">MDR Required</span>
+                        <span className="text-gray-600 font-bold text-sm">{t('results.res.mdrRequired')}</span>
                       </div>
                     )}
                     <div className="flex items-center gap-4">
                       <div className="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center">
                         <span className="text-primary font-bold text-lg">
-                          {hasResult ? `${confidencePct}%` : '—'}
+                          {hasResult ? `${num(confidencePct, 0)}%` : '—'}
                         </span>
                       </div>
                       <div>
-                        <p className="text-lg text-muted-foreground flex items-center gap-2">Confidence <InfoNugget id="results" /></p>
+                        <p className="text-lg text-muted-foreground flex items-center gap-2">{t('results.res.confidence')} <InfoNugget id="results" /></p>
                         <p className={`text-2xl font-bold ${
                           confidenceBand === 'High' ? 'text-emerald-600 dark:text-emerald-400'
                             : confidenceBand === 'Medium' ? 'text-amber-600 dark:text-amber-400'
                             : 'text-red-600 dark:text-red-400'
-                        }`}>{hasResult ? confidenceBand : '—'}</p>
+                        }`}>{hasResult ? t(BAND_KEYS[confidenceBand]) : '—'}</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Risk assessment - wrapped with explainability ProtectionGate */}
-                <ProtectionGate protectionId="explainability" appliedProtections={appliedProtections} label="Explainability Disabled">
+                <ProtectionGate protectionId="explainability" appliedProtections={appliedProtections} label={t('results.res.gate')}>
                   <div className={`p-6 rounded-xl border ${
                     regState === 'mdrOnly'
                       ? 'bg-amber-50 border-amber-200'
@@ -220,14 +228,14 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                         <p className={`text-xl font-semibold ${
                           regState === 'mdrOnly' ? 'text-amber-800' : 'text-green-800 dark:text-green-200'
                         }`}>
-                          {regState === 'mdrOnly' ? 'Result recorded' : 'Classification complete'}
+                          {regState === 'mdrOnly' ? t('results.res.rec.titleMdr') : t('results.res.rec.titleOk')}
                         </p>
                         <p className={`text-lg mt-1 ${
                           regState === 'mdrOnly' ? 'text-amber-600' : 'text-green-600 dark:text-green-400'
                         }`}>
                           {regState === 'mdrOnly'
-                            ? 'No explanation provided. AI Act would require explainability.'
-                            : 'Tattoo type classified.'}
+                            ? t('results.res.rec.bodyMdr')
+                            : t('results.res.rec.bodyOk')}
                         </p>
                       </div>
                     </div>
@@ -242,7 +250,7 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                   <div>
                     <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                       <BarChart3 className="w-4 h-4 text-primary" />
-                      What else the model considered
+                      {t('results.res.others')}
                     </h4>
                     <div className="space-y-2">
                       {rankedScores.map(([cls, score], i) => (
@@ -263,7 +271,7 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                           <span className={`text-sm tabular-nums w-12 text-right ${
                             i === 0 ? 'font-semibold text-foreground' : 'text-muted-foreground'
                           }`}>
-                            {(score * 100).toFixed(0)}%
+                            {num(score * 100, 0)}%
                           </span>
                         </div>
                       ))}
@@ -271,7 +279,7 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                     {rankedScores.length > 1 &&
                      rankedScores[0][1] - rankedScores[1][1] < 0.10 && (
                       <p className="text-xs text-amber-600 mt-3">
-                        The top two are close — the model is not clearly separating them.
+                        {t('results.res.close')}
                       </p>
                     )}
                   </div>
@@ -284,30 +292,30 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                     animate={{ opacity: 1, height: 'auto' }}
                     className="p-4 bg-slate-900 rounded-xl text-sm space-y-3"
                   >
-                    <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Model Card</h4>
+                    <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider">{t('results.res.mc.title')}</h4>
                     <div className="grid grid-cols-2 gap-3 text-xs">
                       <div>
-                        <span className="text-slate-500">Model</span>
+                        <span className="text-slate-500">{t('results.res.mc.model')}</span>
                         <p className="font-mono text-slate-300">tattoo-detection v1.0</p>
                       </div>
                       <div>
-                        <span className="text-slate-500">Task</span>
+                        <span className="text-slate-500">{t('results.res.mc.task')}</span>
                         <p className="font-mono text-slate-300">image-classification</p>
                       </div>
                       <div>
-                        <span className="text-slate-500">Macro F1</span>
-                        <p className="font-mono text-slate-300">0.86 (balanced)</p>
+                        <span className="text-slate-500">{t('results.res.mc.f1')}</span>
+                        <p className="font-mono text-slate-300">{t('results.res.mc.f1Value')}</p>
                       </div>
                       <div>
-                        <span className="text-slate-500">Accuracy</span>
-                        <p className="font-mono text-slate-300">86% balanced / 97% unbalanced*</p>
-                        <p className="text-[10px] text-slate-500 mt-0.5">*97% inflated by majority real_tattoo class in val set</p>
+                        <span className="text-slate-500">{t('results.res.mc.acc')}</span>
+                        <p className="font-mono text-slate-300">{t('results.res.mc.accValue')}</p>
+                        <p className="text-[10px] text-slate-500 mt-0.5">{t('results.res.mc.accNote')}</p>
                       </div>
                     </div>
 
                     {classificationResult?.classScores && (
                       <div>
-                        <span className="text-xs text-slate-500">Confidence Scores</span>
+                        <span className="text-xs text-slate-500">{t('results.res.mc.scores')}</span>
                         <div className="mt-1 bg-slate-800 rounded p-2 space-y-1">
                           {/* All four model logits, in LABEL_0..3 order so the
                               engineer view matches the model's real output. */}
@@ -320,7 +328,7 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                             <div key={key} className="flex justify-between text-xs">
                               <span className="text-slate-400">{label}</span>
                               <span className="font-mono text-slate-300">
-                                {(classificationResult.classScores[key] ?? 0).toFixed(6)}
+                                {num(classificationResult.classScores[key] ?? 0, 6)}
                               </span>
                             </div>
                           ))}
@@ -329,30 +337,30 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                     )}
 
                     <div>
-                      <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Protection Checks on This Result</span>
+                      <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">{t('results.res.mc.checks')}</span>
                       <div className="mt-2 space-y-2">
-                        {[
-                          { id: 'ce-marking', short: 'CE', label: 'CE Marking', source: 'mdr',
-                            detail: 'Device registered as Class IIa medical device. Software version validated against declared conformity.' },
-                          { id: 'clinical-eval', short: 'CLIN', label: 'Clinical Evaluation', source: 'mdr',
-                            detail: 'ViT-base validated on the held-out balanced split. Macro F1: 0.86. Per-class recall: real 98%, sticker 81%, pen 79%, none 86%.' },
-                          { id: 'pms', short: 'PMS', label: 'Post-Market Surveillance', source: 'mdr',
-                            detail: 'Result logged to PMS database. Aggregate accuracy tracked in periodic safety update report (PSUR).' },
-                          { id: 'incident', short: 'INC', label: 'Incident Reporting', source: 'mdr',
-                            detail: 'Decline button triggers incident pathway per MDR Art. 87. Competent authority notified within 15 days if disputed.' },
-                          { id: 'ifu', short: 'IFU', label: 'Instructions for Use', source: 'mdr',
-                            detail: 'Recommendation text follows IFU guidelines: "AI-assisted. Not a diagnosis. Consult dermatologist."' },
-                          { id: 'bias-testing', short: 'BIAS', label: 'Bias Testing', source: 'aiAct',
-                            detail: 'Balanced model: 400/class, class weights, skin-tone sampling → 82% accuracy, even recall. Without: 95.5% inflated by 86% majority class in val. Minority recall drops to 72%. High headline hides the bias.' },
-                          { id: 'explainability', short: 'XAI', label: 'Explainability', source: 'aiAct',
-                            detail: 'Risk assessment explanation generated from Grad-CAM saliency map. Feature attribution visible to clinician.' },
-                          { id: 'drift-monitor', short: 'DRFT', label: 'Drift Monitoring', source: 'aiAct',
-                            detail: 'Result confidence compared to rolling baseline. KL divergence: 0.02. No drift detected. Alert at 0.15.' },
-                          { id: 'transparency', short: 'TRNS', label: 'Transparency', source: 'aiAct',
-                            detail: 'AI-generated. ViT-base on 6,315 images (tatvton-tattoo-raw + Openverse/Pexels CC). Class ratio 12.6:1 before balancing. Skin tones: IV 47%, I-II 1.9%, VI 3.8%. Full provenance in DATA_HANDLING_LOG.md.' },
-                          { id: 'human-oversight', short: 'HUM', label: 'Human Oversight', source: 'aiAct',
-                            detail: 'Confirm/Decline buttons enforce clinician review. No automated action without human approval. All decisions logged.' },
-                        ].map(p => {
+                        {([
+                          { id: 'ce-marking', short: 'CE', labelKey: 'results.res.mc.p.ce.label', source: 'mdr',
+                            detailKey: 'results.res.mc.p.ce.detail' },
+                          { id: 'clinical-eval', short: 'CLIN', labelKey: 'results.res.mc.p.clin.label', source: 'mdr',
+                            detailKey: 'results.res.mc.p.clin.detail' },
+                          { id: 'pms', short: 'PMS', labelKey: 'results.res.mc.p.pms.label', source: 'mdr',
+                            detailKey: 'results.res.mc.p.pms.detail' },
+                          { id: 'incident', short: 'INC', labelKey: 'results.res.mc.p.inc.label', source: 'mdr',
+                            detailKey: 'results.res.mc.p.inc.detail' },
+                          { id: 'ifu', short: 'IFU', labelKey: 'results.res.mc.p.ifu.label', source: 'mdr',
+                            detailKey: 'results.res.mc.p.ifu.detail' },
+                          { id: 'bias-testing', short: 'BIAS', labelKey: 'results.res.mc.p.bias.label', source: 'aiAct',
+                            detailKey: 'results.res.mc.p.bias.detail' },
+                          { id: 'explainability', short: 'XAI', labelKey: 'results.res.mc.p.xai.label', source: 'aiAct',
+                            detailKey: 'results.res.mc.p.xai.detail' },
+                          { id: 'drift-monitor', short: 'DRFT', labelKey: 'results.res.mc.p.drift.label', source: 'aiAct',
+                            detailKey: 'results.res.mc.p.drift.detail' },
+                          { id: 'transparency', short: 'TRNS', labelKey: 'results.res.mc.p.trns.label', source: 'aiAct',
+                            detailKey: 'results.res.mc.p.trns.detail' },
+                          { id: 'human-oversight', short: 'HUM', labelKey: 'results.res.mc.p.hum.label', source: 'aiAct',
+                            detailKey: 'results.res.mc.p.hum.detail' },
+                        ] as { id: string; short: string; labelKey: MessageKey; source: string; detailKey: MessageKey }[]).map(p => {
                           const isActive = appliedProtections.includes(p.id);
                           return (
                             <div key={p.id} className={cn(
@@ -367,14 +375,14 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                                   {p.short}
                                 </span>
                                 <span className={cn("font-semibold", isActive ? "text-slate-200" : "text-red-400")}>
-                                  {p.label}
+                                  {t(p.labelKey)}
                                 </span>
                                 <span className={cn("ml-auto text-[10px]", isActive ? "text-green-400" : "text-red-400")}>
-                                  {isActive ? 'ACTIVE' : 'DISABLED'}
+                                  {isActive ? t('results.res.mc.active') : t('results.res.mc.disabled')}
                                 </span>
                               </div>
                               <p className={cn("leading-relaxed", isActive ? "text-slate-400" : "text-red-400/60 line-through")}>
-                                {p.detail}
+                                {t(p.detailKey)}
                               </p>
                             </div>
                           );
@@ -396,34 +404,32 @@ export function ResultsSection({ userName, onConfirm, onDecline, regState = 'bot
                 <div className="flex flex-col gap-4 pt-6 border-t border-border">
                   {!appliedProtections.includes('human-oversight') && (
                     <div className="p-3 bg-amber-50 border border-amber-300 rounded-lg text-amber-800 text-sm">
-                      <p className="font-semibold">Human Oversight is disabled</p>
+                      <p className="font-semibold">{t('results.res.oversight.title')}</p>
                       <p className="text-xs mt-1">
-                        Without human-in-the-loop review, AI results cannot be <em>confirmed</em> for clinical use.
-                        In this demo you can still continue, head under the hood to re-enable Human Oversight
-                        and other protections, then come back to confirm.
+                        {tRich('results.res.oversight.body', { em: c => <em>{c}</em> })}
                       </p>
                     </div>
                   )}
                   <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground">
-                    About these two buttons <InfoNugget id="confirm" />
+                    {t('results.res.about')} <InfoNugget id="confirm" />
                   </div>
                   <div className="flex flex-col sm:flex-row gap-4">
                     <Button
                       onClick={onConfirm}
-                      className="flex-1 h-16 text-lg font-bold rounded-xl shadow-soft hover:shadow-medium transition-all duration-300 bg-primary hover:bg-primary/90 text-primary-foreground"
+                      className="flex-1 h-auto min-h-16 py-2 whitespace-normal text-center text-lg font-bold rounded-xl shadow-soft hover:shadow-medium transition-all duration-300 bg-primary hover:bg-primary/90 text-primary-foreground"
                     >
                       <Check className="mr-2 w-5 h-5" />
                       {appliedProtections.includes('human-oversight')
-                        ? 'Confirm Results'
-                        : 'Go under the hood to enable'}
+                        ? t('results.res.btn.confirm')
+                        : t('results.res.btn.enable')}
                     </Button>
                     <Button
                       onClick={onDecline}
                       variant="outline"
-                      className="flex-1 h-16 text-lg font-bold border-2 border-destructive/30 text-destructive hover:bg-destructive/5 rounded-xl transition-all duration-300"
+                      className="flex-1 h-auto min-h-16 py-2 whitespace-normal text-center text-lg font-bold border-2 border-destructive/30 text-destructive hover:bg-destructive/5 rounded-xl transition-all duration-300"
                     >
                       <X className="mr-2 w-5 h-5" />
-                      Decline / Retake
+                      {t('results.res.btn.decline')}
                     </Button>
                   </div>
                 </div>

@@ -13,6 +13,7 @@
  *   Tile1Data, Tile3Model (one insert each)
  *
  * Changes:
+ *   2026-12-22: i18n. Text comes from resolveNugget(id, t); labels use t(); EUR-Lex links follow the language.
  *   2026-12-04: Food for thought shown first; notes can carry a takeaway and hide the tag pill.
  *   2026-12-03: Initial. Additive only: it reads nothing from, and writes nothing to, app state.
  *   It announces which pop-up is open through a window event so StoryStrip can
@@ -21,7 +22,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
-import { NUGGETS, SOURCE_LINKS, type NuggetId } from '@/config/nuggets';
+import { resolveNugget, sourceLinks, type NuggetId } from '@/config/nuggets';
+import { useI18n } from '@/i18n/LanguageContext';
 
 export const NUGGET_EVENT = 'info-nugget-open';
 
@@ -35,13 +37,29 @@ const GAP = 14;
 const LARGE_BEAR_W = 170;
 
 /** "AI Act Art. 6(1), 11(2); MDR Annex IX 4.10 (class III)" -> links to the official texts. */
-function renderWhere(where: string): ReactNode {
+/** German style for the citation text: 'Art. 6(1)' -> 'Art. 6 Abs. 1', 'Annex' -> 'Anhang', 'AI Act' -> 'KI-Verordnung'. */
+function deCite(text: string, law: string): string {
+  const def = law === 'MDR' ? /^(Art\. )?(2)\((\d+)\)/ : law === 'AI Act' ? /^(Art\. )?(3)\((\d+)\)/ : null;
+  let t = text.replace(/^Annex /, 'Anhang ');
+  if (def) t = t.replace(def, (_m, art, n, d) => `${art ?? ''}${n} Nr. ${d}`);
+  return t
+    .replace(/\((\d+)\)/g, ' Abs. $1')
+    .replace(/-\(([a-z])\)/g, '\u2013$1')
+    .replace(/\(([a-z])\)/g, ' Buchst. $1')
+    .replace(/\(([ivx]{2,})\)/g, ' Ziff. $1');
+}
+const DE_SUFFIX: Record<string, string> = {
+  '(as amended)': '(in der geänderten Fassung)',
+  '(class III and some IIb)': '(Klasse III und einige IIb)',
+};
+
+function renderWhere(where: string, links: ReturnType<typeof sourceLinks>, lang: 'en' | 'de' = 'en'): ReactNode {
   const segs = where.split(/;\s*/);
   return segs.map((seg, i) => {
     const m = seg.match(/^(AI Act|MDR|MDCG 2025-6)\s*(.*)$/);
     const sep = i > 0 ? '; ' : '';
     if (!m) return <span key={i}>{sep}{seg}</span>;
-    const url = SOURCE_LINKS[m[1] as keyof typeof SOURCE_LINKS];
+    const url = links[m[1] as keyof typeof links];
     if (m[1] === 'MDCG 2025-6') {
       return (
         <span key={i}>{sep}<a href={url} target="_blank" rel="noopener noreferrer" className="underline decoration-primary/50 underline-offset-2 hover:text-primary">{seg}</a></span>
@@ -50,11 +68,13 @@ function renderWhere(where: string): ReactNode {
     const items = m[2].split(/,\s*/);
     return (
       <span key={i}>
-        {sep}{m[1]}{' '}
+        {sep}{lang === 'de' && m[1] === 'AI Act' ? 'KI-Verordnung' : m[1]}{' '}
         {items.map((it, j) => {
           const k = it.indexOf(' (');
-          const a = k > 0 ? it.slice(0, k) : it;
-          const b = k > 0 ? it.slice(k) : '';
+          const a0 = k > 0 ? it.slice(0, k) : it;
+          const b0 = k > 0 ? it.slice(k) : '';
+          const a = lang === 'de' ? deCite(a0, m[1]) : a0;
+          const b = lang === 'de' ? (DE_SUFFIX[b0.trim()] ? ' ' + DE_SUFFIX[b0.trim()] : b0) : b0;
           return (
             <span key={j}>
               {j > 0 ? ', ' : ''}
@@ -71,7 +91,8 @@ function renderWhere(where: string): ReactNode {
 interface Pos { left: number; top: number; arrowX: number; arrowOnTop: boolean; width: number }
 
 export function InfoNugget({ id, className }: { id: NuggetId; className?: string }) {
-  const nugget = NUGGETS[id];
+  const { t, lang } = useI18n();
+  const nugget = resolveNugget(id, t);
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<Pos | null>(null);
   const [bigBear, setBigBear] = useState<{ x: number; y: number } | null>(null);
@@ -180,7 +201,7 @@ export function InfoNugget({ id, className }: { id: NuggetId; className?: string
         ref={btnRef}
         type="button"
         onClick={toggle}
-        aria-label={`More info: ${nugget.tag}`}
+        aria-label={t('nuggets.moreInfo', { tag: nugget.tag })}
         aria-haspopup="dialog"
         aria-expanded={open}
         className={cn(
@@ -220,7 +241,7 @@ export function InfoNugget({ id, className }: { id: NuggetId; className?: string
             ref={closeRef}
             type="button"
             onClick={close}
-            aria-label="Close note"
+            aria-label={t('nuggets.close')}
             className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-muted text-sm hover:bg-muted/70"
           >
             &#10005;
@@ -236,7 +257,7 @@ export function InfoNugget({ id, className }: { id: NuggetId; className?: string
                 <div className={cn('flex items-start gap-3', !nugget.hideTag && 'mt-3')}>
                   {!nugget.text && !bigBear && <img src={smallBear} alt="" aria-hidden="true" className="h-14 w-auto shrink-0" />}
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Food for thought</p>
+                    <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t('nuggets.label.foodForThought')}</p>
                     <p>{nugget.takeaway}</p>
                   </div>
                 </div>
@@ -256,10 +277,10 @@ export function InfoNugget({ id, className }: { id: NuggetId; className?: string
               </div>
               <dl className="mt-3 space-y-2">
                 {([
-                  ['Food for thought', nugget.takeaway],
-                  ['You already have', nugget.have],
-                  ['The law adds', nugget.adds],
-                  ['Did you know?', nugget.know],
+                  [t('nuggets.label.foodForThought'), nugget.takeaway],
+                  [t('nuggets.label.have'), nugget.have],
+                  [t('nuggets.label.adds'), nugget.adds],
+                  [t('nuggets.label.know'), nugget.know],
                 ] as const).map(([k, v]) => (
                   <div key={k}>
                     <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{k}</dt>
@@ -270,7 +291,7 @@ export function InfoNugget({ id, className }: { id: NuggetId; className?: string
             </div>
           )}
           <p className="mt-3 border-t border-primary/15 pt-2 text-sm text-muted-foreground">
-            Where it&rsquo;s written: {renderWhere(nugget.where)}
+            {t('nuggets.label.where')} {renderWhere(nugget.where, sourceLinks(lang), lang)}
           </p>
         </div>,
         document.body,

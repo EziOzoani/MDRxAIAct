@@ -16,17 +16,20 @@
  *
  * Changes:
  *   2026-05-18: Initial.
+ *   2026-12-22: 'disabled' / 'restored' words go through the i18n layer.
  */
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { ShieldOff, ShieldCheck } from 'lucide-react';
 import type { ShieldToast } from '@/hooks/useShieldToast';
+import { useI18n } from '@/i18n/LanguageContext';
 
 interface ShieldToastStackProps {
   toasts: ShieldToast[];
 }
 
 export function ShieldToastStack({ toasts }: ShieldToastStackProps) {
+  const { t: tr } = useI18n();
   return (
     <div className="pointer-events-none fixed top-4 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col gap-2 px-4">
       <AnimatePresence>
@@ -50,9 +53,9 @@ export function ShieldToastStack({ toasts }: ShieldToastStackProps) {
               <Icon className="mt-0.5 h-4 w-4 shrink-0" />
               <div className="flex-1 text-left">
                 <p className="text-xs font-bold uppercase tracking-wider">
-                  {t.shortLabel}{' '}{isDisable ? 'disabled' : 'restored'}
+                  {t.shortLabel}{' '}{isDisable ? tr('flow.toast.disabled') : tr('flow.toast.restored')}
                 </p>
-                <p className="mt-0.5 text-[11px] opacity-95">{t.message}</p>
+                <p className="mt-0.5 text-[11px] opacity-95">{tr(t.messageKey)}</p>
               </div>
             </motion.div>
           );

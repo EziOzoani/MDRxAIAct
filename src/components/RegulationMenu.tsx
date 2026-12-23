@@ -1,7 +1,12 @@
+/**
+ * Changes:
+ *   2026-12-22: i18n. allProtections gained labelKey and descriptionKey (text in src/i18n/en/nuggets.ts); label and description stay as English fallback.
+ */
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Shield, Brain, ChevronRight, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/i18n/LanguageContext';
 
 export type RegState = 'both' | 'mdrOnly' | 'aiActOnly' | 'neither';
 
@@ -12,20 +17,21 @@ interface RegulationMenuProps {
   onProtectionToggle: (protectionId: string) => void;
 }
 
-// All available protections with their source regulation
+// All available protections with their source regulation.
+// 2026-12-22: labelKey/descriptionKey are the message keys; label/description stay as the English fallback.
 export const allProtections = [
   // MDR protections
-  { id: 'ce-marking', label: 'CE Marking', short: 'CE', source: 'mdr' as const, description: 'Conformity assessment' },
-  { id: 'clinical-eval', label: 'Clinical Evaluation', short: 'CLIN', source: 'mdr' as const, description: 'Clinical evidence requirements' },
-  { id: 'pms', label: 'Post-Market Surveillance', short: 'PMS', source: 'mdr' as const, description: 'Ongoing safety monitoring' },
-  { id: 'incident', label: 'Incident Reporting', short: 'INC', source: 'mdr' as const, description: 'Adverse event reporting' },
-  { id: 'ifu', label: 'Instructions for Use', short: 'IFU', source: 'mdr' as const, description: 'User documentation' },
+  { id: 'ce-marking', label: 'CE Marking', labelKey: 'nuggets.protection.ce-marking.label' as const, short: 'CE', source: 'mdr' as const, description: 'Conformity assessment', descriptionKey: 'nuggets.protection.ce-marking.description' as const },
+  { id: 'clinical-eval', label: 'Clinical Evaluation', labelKey: 'nuggets.protection.clinical-eval.label' as const, short: 'CLIN', source: 'mdr' as const, description: 'Clinical evidence requirements', descriptionKey: 'nuggets.protection.clinical-eval.description' as const },
+  { id: 'pms', label: 'Post-Market Surveillance', labelKey: 'nuggets.protection.pms.label' as const, short: 'PMS', source: 'mdr' as const, description: 'Ongoing safety monitoring', descriptionKey: 'nuggets.protection.pms.description' as const },
+  { id: 'incident', label: 'Incident Reporting', labelKey: 'nuggets.protection.incident.label' as const, short: 'INC', source: 'mdr' as const, description: 'Adverse event reporting', descriptionKey: 'nuggets.protection.incident.description' as const },
+  { id: 'ifu', label: 'Instructions for Use', labelKey: 'nuggets.protection.ifu.label' as const, short: 'IFU', source: 'mdr' as const, description: 'User documentation', descriptionKey: 'nuggets.protection.ifu.description' as const },
   // AI Act protections
-  { id: 'bias-testing', label: 'Bias Testing', short: 'BIAS', source: 'aiAct' as const, description: 'Demographic fairness checks' },
-  { id: 'explainability', label: 'Explainability', short: 'XAI', source: 'aiAct' as const, description: 'Model decision transparency' },
-  { id: 'drift-monitor', label: 'Drift Monitoring', short: 'DRFT', source: 'aiAct' as const, description: 'Performance degradation detection' },
-  { id: 'transparency', label: 'Transparency', short: 'TRNS', source: 'aiAct' as const, description: 'AI system disclosure' },
-  { id: 'human-oversight', label: 'Human Oversight', short: 'HUM', source: 'aiAct' as const, description: 'Human-in-the-loop requirements' },
+  { id: 'bias-testing', label: 'Bias Testing', labelKey: 'nuggets.protection.bias-testing.label' as const, short: 'BIAS', source: 'aiAct' as const, description: 'Demographic fairness checks', descriptionKey: 'nuggets.protection.bias-testing.description' as const },
+  { id: 'explainability', label: 'Explainability', labelKey: 'nuggets.protection.explainability.label' as const, short: 'XAI', source: 'aiAct' as const, description: 'Model decision transparency', descriptionKey: 'nuggets.protection.explainability.description' as const },
+  { id: 'drift-monitor', label: 'Drift Monitoring', labelKey: 'nuggets.protection.drift-monitor.label' as const, short: 'DRFT', source: 'aiAct' as const, description: 'Performance degradation detection', descriptionKey: 'nuggets.protection.drift-monitor.description' as const },
+  { id: 'transparency', label: 'Transparency', labelKey: 'nuggets.protection.transparency.label' as const, short: 'TRNS', source: 'aiAct' as const, description: 'AI system disclosure', descriptionKey: 'nuggets.protection.transparency.description' as const },
+  { id: 'human-oversight', label: 'Human Oversight', labelKey: 'nuggets.protection.human-oversight.label' as const, short: 'HUM', source: 'aiAct' as const, description: 'Human-in-the-loop requirements', descriptionKey: 'nuggets.protection.human-oversight.description' as const },
 ];
 
 export function RegulationMenu({
@@ -34,6 +40,7 @@ export function RegulationMenu({
   appliedProtections,
   onProtectionToggle
 }: RegulationMenuProps) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
 
   const mdrEnabled = regState === 'both' || regState === 'mdrOnly';
@@ -205,8 +212,8 @@ export function RegulationMenu({
                         </button>
                         {/* Tooltip */}
                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 shadow-lg">
-                          <div className="font-bold">{protection.label}</div>
-                          <div className="text-slate-300">{protection.description}</div>
+                          <div className="font-bold">{t(protection.labelKey)}</div>
+                          <div className="text-slate-300">{t(protection.descriptionKey)}</div>
                           <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-900" />
                         </div>
                       </div>
@@ -250,8 +257,8 @@ export function RegulationMenu({
                         </button>
                         {/* Tooltip */}
                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 shadow-lg">
-                          <div className="font-bold">{protection.label}</div>
-                          <div className="text-slate-300">{protection.description}</div>
+                          <div className="font-bold">{t(protection.labelKey)}</div>
+                          <div className="text-slate-300">{t(protection.descriptionKey)}</div>
                           <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-900" />
                         </div>
                       </div>

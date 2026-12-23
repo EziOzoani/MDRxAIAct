@@ -18,11 +18,13 @@
  *   - src/components/tiles/Tile1Data.tsx
  *
  * Changes:
+ *   2026-12-22: Fallback aria-label moved to the i18n layer (hood.ts).
  *   2026-05-18: Initial.
  */
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock } from 'lucide-react';
+import { useI18n } from '@/i18n/LanguageContext';
 
 interface RedactionStripProps {
   /** When true the overlay is shown. */
@@ -34,6 +36,7 @@ interface RedactionStripProps {
 }
 
 export function RedactionStrip({ active, label, children }: RedactionStripProps) {
+  const { t } = useI18n();
   return (
     <div className="relative">
       {children}
@@ -49,7 +52,7 @@ export function RedactionStrip({ active, label, children }: RedactionStripProps)
               backgroundImage:
                 'repeating-linear-gradient(135deg, rgba(0,0,0,0.92) 0 10px, rgba(30,41,59,0.92) 10px 20px)',
             }}
-            aria-label={label ?? 'Content redacted'}
+            aria-label={label ?? t('hood.redacted')}
           >
             {label && (
               <div className="flex items-center gap-1.5 rounded bg-black/70 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-100 backdrop-blur-sm">

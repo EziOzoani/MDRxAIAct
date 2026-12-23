@@ -1,3 +1,10 @@
+/**
+ * Purpose:
+ *   Three-bear explanation of why the demo uses tattoos.
+ *
+ * Changes:
+ *   2026-12-22: Visible text moved to the i18n layer (src/i18n/en/flow.ts).
+ */
 import { motion } from 'framer-motion';
 import { SpeechBubble } from '../SpeechBubble';
 import { Button } from '../ui/button';
@@ -6,6 +13,7 @@ import type { VizMode } from './HeroSection';
 import { allProtections, type RegState } from '../RegulationMenu';
 import { cn } from '@/lib/utils';
 import { InfoNugget } from '../nuggets/InfoNugget';
+import { useI18n } from '@/i18n/LanguageContext';
 
 // Helper to get protection info
 const getProtectionInfo = (id: string) => allProtections.find(p => p.id === id);
@@ -18,6 +26,7 @@ interface MDRExplanationSectionProps {
 }
 
 export function MDRExplanationSection({ onContinue, vizMode = 'reactive-bear', regState = 'both', appliedProtections = [] }: MDRExplanationSectionProps) {
+  const { t } = useI18n();
   const mdrEnabled = regState === 'both' || regState === 'mdrOnly';
   const aiActEnabled = regState === 'both' || regState === 'aiActOnly';
 
@@ -52,14 +61,14 @@ export function MDRExplanationSection({ onContinue, vizMode = 'reactive-bear', r
           >
             <img 
               src={`${import.meta.env.BASE_URL}images/no_background/doctor_bear_thinking_no_background.png`} 
-              alt="Thinking Doctor Bear" 
+              alt={t('flow.mdr.alt.thinking')} 
               style={{ width: '400px', height: '560px' }}
               className="object-contain flex-shrink-0"
             />
             <div className="absolute" style={{ left: '330px', top: '150px' }}>
               <SpeechBubble direction="left" variant="thought" className="max-w-xs">
                 <p className="text-sm md:text-base">
-                  Wait… if this is about medical devices, why are we building a 'sticker-tattoo vs real tattoo' detector instead of a skin lesion classifier?
+                  {t('flow.mdr.bubble1')}
                 </p>
               </SpeechBubble>
             </div>
@@ -75,14 +84,14 @@ export function MDRExplanationSection({ onContinue, vizMode = 'reactive-bear', r
           >
             <img 
               src={`${import.meta.env.BASE_URL}images/no_background/doctor_bear_idea_no_background.png`} 
-              alt="Explaining Doctor Bear" 
+              alt={t('flow.mdr.alt.explaining')} 
               style={{ width: '550px', height: '770px' }}
               className="object-contain flex-shrink-0"
             />
             <div className="absolute" style={{ left: '100px', top: '-50px' }}>
               <SpeechBubble direction="bottom" className="max-w-2xl">
                 <p className="text-sm md:text-base">
-                  Because we want to explore regulation under the MDR × AI Act, but without the complexity, liability, or risk of a real medical device. This is an educational demonstration, not a diagnostic tool!
+                  {t('flow.mdr.bubble2')}
                 </p>
               </SpeechBubble>
             </div>
@@ -99,14 +108,14 @@ export function MDRExplanationSection({ onContinue, vizMode = 'reactive-bear', r
           >
             <img 
               src={`${import.meta.env.BASE_URL}images/no_background/doctor_bear_handstand_nobackground.png`} 
-              alt="Handstand Doctor Bear" 
+              alt={t('flow.mdr.alt.handstand')} 
               style={{ width: '550px', height: '400px' }}
               className="object-contain flex-shrink-0"
             />
             <div className="absolute" style={{ left: '480px', top: '50px' }}>
               <SpeechBubble direction="left" className="max-w-lg">
                 <p className="text-sm md:text-base">
-                  Maybe we'll do real medical detection in the future, but right now tattoos are more colourful… and I love colours 🎨
+                  {t('flow.mdr.bubble3')}
                 </p>
               </SpeechBubble>
             </div>
@@ -136,7 +145,7 @@ export function MDRExplanationSection({ onContinue, vizMode = 'reactive-bear', r
             onClick={onContinue}
             className="px-8 py-6 text-lg font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-soft hover:shadow-medium transition-all duration-300"
           >
-            Let's Continue
+            {t('flow.mdr.cta')}
             <ArrowRight className="ml-2 w-5 h-5" />
           </Button>
           <InfoNugget id="explanation" className="ml-4 self-center" />

@@ -1,5 +1,13 @@
+/**
+ * Purpose:
+ *   The bear that follows the visitor through the steps.
+ *
+ * Changes:
+ *   2026-12-22: Visible text moved to the i18n layer (src/i18n/en/flow.ts).
+ */
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useI18n } from '@/i18n/LanguageContext';
 
 type Step = 'hero' | 'name' | 'photo' | 'mdr' | 'results' | 'hood';
 
@@ -18,6 +26,7 @@ const BEAR_IMAGES: Record<Step, string> = {
 };
 
 export function PersistentBear({ currentStep }: PersistentBearProps) {
+  const { t } = useI18n();
   const [isScrolling, setIsScrolling] = useState(false);
   const [scrollOpacity, setScrollOpacity] = useState(1);
 
@@ -188,7 +197,7 @@ export function PersistentBear({ currentStep }: PersistentBearProps) {
             >
               <img
                 src={currentImage}
-                alt="Doctor Bear"
+                alt={t('flow.bear.alt')}
                 className="w-full h-full object-contain"
                 style={{
                   filter: 'drop-shadow(0 10px 30px rgba(0,0,0,0.2))',

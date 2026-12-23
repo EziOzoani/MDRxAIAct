@@ -30,6 +30,7 @@
  *   - src/components/tiles/Tile3Model.tsx (wired by its owner)
  *
  * Changes:
+ *   2026-12-22: All visible text moved to the i18n layer (hood.ts); numbers use num().
  *   2026-07-19: Initial — sparkline trajectory, selectable epoch, neighbour
  *               grid, honest empty / low-similarity states.
  */
@@ -38,6 +39,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { Search, AlertTriangle, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/i18n/LanguageContext';
 
 /** One retrieved training image. Mirrors the hook's neighbour shape. */
 export interface EpochNeighbour {
@@ -127,6 +129,7 @@ export function EpochNeighbours({
   weakSimilarityThreshold = 0.5,
   className,
 }: EpochNeighboursProps) {
+  const { t, num } = useI18n();
   // Null means "follow the data" — the selection tracks the last step until
   // the user picks one, so a late-arriving trajectory does not strand us on a
   // step that no longer exists.
@@ -192,10 +195,7 @@ export function EpochNeighbours({
     <div className={cn('w-full', className)}>
       {frozenUntil !== null && (
         <p className="mb-2 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-[10px] leading-snug text-muted-foreground">
-          Epochs 1&ndash;{frozenUntil} share one result: during this phase the
-          backbone was frozen and only the classifier head trained, so the
-          model&rsquo;s sense of similarity could not change yet. It starts
-          moving at epoch {frozenUntil + 1}.
+          {t('hood.ep.frozen', { until: frozenUntil, next: frozenUntil + 1 })}
         </p>
       )}
       {!compact && hasTrajectory && (
@@ -233,14 +233,14 @@ export function EpochNeighbours({
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             <Search className="h-3.5 w-3.5" />
-            Closest training images at epoch {activeEpochLabel ?? '—'}
+            {t('hood.ep.closest', { epoch: activeEpochLabel ?? '—' })}
           </p>
           {activePoint && Number.isFinite(activePoint.confidence) && (
             <span
               className="font-mono text-xs"
               style={{ color: confidenceColour(activePoint.confidence) }}
             >
-              {(activePoint.confidence * 100).toFixed(0)}% confident
+              {t('hood.ep.confident', { n: num(activePoint.confidence * 100, 0) })}
             </span>
           )}
         </div>
@@ -251,14 +251,14 @@ export function EpochNeighbours({
               trust from the number. */}
           <div className="shrink-0">
             <p className="mb-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
-              Your photo
+              {t('hood.ep.yourPhoto')}
             </p>
             <div className="h-20 w-20 overflow-hidden rounded-lg border border-border bg-muted">
               {userImageUrl ? (
                 <img src={userImageUrl} alt="" className="h-full w-full object-cover" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-center text-[10px] text-muted-foreground">
-                  no photo
+                  {t('hood.ep.noPhoto')}
                 </div>
               )}
             </div>
@@ -280,9 +280,7 @@ export function EpochNeighbours({
           importantly — what it is not. */}
       {!compact && (
         <p className="mt-2.5 text-center text-[11px] leading-relaxed text-muted-foreground">
-          These are the training pictures this checkpoint placed nearest to your photo in its own
-          internal map of images. It is the model's own measure of similarity, not an explanation
-          of it, and not a claim about why it answered as it did.
+          {t('hood.ep.explainer')}
         </p>
       )}
     </div>
@@ -307,6 +305,7 @@ function NeighbourRow({
   activeStep: number | null;
   weakSimilarityThreshold: number;
 }) {
+  const { t, tRich, num, lang } = useI18n();
   const loading = step?.loading ?? (stepLoading && !step);
   const err = step ? step.error : fetchError;
 
@@ -324,7 +323,7 @@ function NeighbourRow({
           ))}
         </div>
         <p className="mt-1.5 text-center text-[10px] text-muted-foreground/70">
-          Searching this checkpoint's embedding space…
+          {t('hood.ep.searching')}
         </p>
       </div>
     );
@@ -337,8 +336,8 @@ function NeighbourRow({
       <EmptyPanel
         icon={Clock}
         tone="neutral"
-        title="Not computed yet"
-        body="The per-checkpoint image index for this model hasn't been built, so there are no neighbours to show. Nothing has gone wrong — this view appears once that job has run."
+        title={t('hood.ep.notComputedTitle')}
+        body={t('hood.ep.notComputedBody')}
       />
     );
   }
@@ -348,8 +347,8 @@ function NeighbourRow({
       <EmptyPanel
         icon={AlertTriangle}
         tone="warn"
-        title={`Couldn't load epoch ${activeStep ?? ''}`.trim()}
-        body={err}
+        title={t('hood.ep.loadFail', { epoch: activeStep ?? '' }).trim()}
+        body={lang === 'de' ? t('flow.error.fallback') : err}
       />
     );
   }
@@ -359,8 +358,8 @@ function NeighbourRow({
       <EmptyPanel
         icon={Clock}
         tone="neutral"
-        title="No neighbours for this epoch"
-        body="This checkpoint returned no matching training images."
+        title={t('hood.ep.noneTitle')}
+        body={t('hood.ep.noneBody')}
       />
     );
   }
@@ -415,10 +414,10 @@ function NeighbourRow({
                   data-fallback
                   className={`${n.thumbnail ? 'hidden ' : ''}flex aspect-square w-full items-center justify-center rounded-md border border-dashed border-border bg-muted text-[9px] text-muted-foreground`}
                 >
-                  no image
+                  {t('hood.ep.noImage')}
                 </div>
                 <span className="absolute bottom-1 right-1 rounded bg-slate-900/85 px-1 py-0.5 font-mono text-[9px] leading-none text-white">
-                  {n.similarity.toFixed(2)}
+                  {num(n.similarity, 2)}
                 </span>
               </div>
               <span className="mt-1 block truncate text-center text-[9px] text-muted-foreground">
@@ -436,10 +435,9 @@ function NeighbourRow({
             weak ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground',
           )}
         >
-          Mean similarity <span className="font-mono">{mean.toFixed(2)}</span>
-          {weak
-            ? ' — nothing in the training data closely resembles this photo.'
-            : ' across the matches shown.'}
+          {tRich(weak ? 'hood.ep.meanWeak' : 'hood.ep.meanOk', {
+            m: c => <span className="font-mono">{c}</span>,
+          }, { value: num(mean, 2) })}
         </p>
       )}
     </div>
@@ -503,6 +501,7 @@ function TrajectorySparkline({
   activeStep: number | null;
   onSelect: (step: number) => void;
 }) {
+  const { t } = useI18n();
   const w = 460;
   const h = 96;
   const padX = 34;
@@ -523,7 +522,7 @@ function TrajectorySparkline({
   return (
     <div className="mb-3">
       <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-        Confidence across training · tap an epoch
+        {t('hood.ep.sparkTitle')}
       </p>
       <svg viewBox={`0 0 ${w} ${h}`} width="100%" className="overflow-visible">
         <line x1={padX} y1={padTop} x2={padX} y2={h - padBottom} stroke="#334155" strokeWidth="1" />
@@ -560,7 +559,7 @@ function TrajectorySparkline({
               onClick={() => onSelect(p.step)}
               style={{ cursor: 'pointer' }}
               role="button"
-              aria-label={`Epoch ${p.epoch ?? p.step}`}
+              aria-label={t('hood.t3.epochN', { n: p.epoch ?? p.step })}
             >
               {/* Oversized transparent hit area — the visible dot is far too
                   small to be a reliable tap target on a phone. */}
