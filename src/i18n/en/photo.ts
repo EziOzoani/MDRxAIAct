@@ -82,7 +82,7 @@ export const photo = {
   'photo.prot.bias.label': 'Bias Testing',
   'photo.prot.bias.detail': 'Balanced model: 400/class, class weights, skin-tone sampling. Accuracy 82% with even recall across classes. Without balancing: 95.5% headline inflated by 86% majority class, minority class recall drops to 72%.',
   'photo.prot.xai.label': 'Explainability',
-  'photo.prot.xai.detail': 'Grad-CAM saliency map generated. Key features: ink depth patterns, edge sharpness, color saturation distribution.',
+  'photo.prot.xai.detail': 'Explanation based on the most similar training images. Their patterns, edges and colours are shown in the Under the Hood section.',
   'photo.prot.drift.label': 'Drift Monitoring',
   'photo.prot.drift.detail': 'Input distribution compared to training baseline. KL divergence: 0.02. No drift detected. Alert threshold: 0.15.',
   'photo.prot.trns.label': 'Transparency',

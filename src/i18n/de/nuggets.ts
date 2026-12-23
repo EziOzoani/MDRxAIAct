@@ -11,7 +11,7 @@ export const nuggets: Record<keyof typeof en, string> = {
   "nuggets.close": "Hinweis schließen",
   "nuggets.moreInfo": "Mehr Infos: {tag}",
   "nuggets.welcome.tag": "README-Regeln",
-  "nuggets.welcome.text": "Die MDR ist das Regelwerk der EU für Medizinprodukte, Software eingeschlossen. Ob etwas darunter fällt, entscheidet die Zweckbestimmung, die der Hersteller angibt. Fällt es darunter und braucht es eine Benannte Stelle, kommen ab dem 2. August 2028 die Hochrisiko-Vorschriften der KI-Verordnung (AI Act) hinzu, wenn die KI selbst das Produkt oder eine Sicherheitskomponente davon ist.",
+  "nuggets.welcome.text": "Die MDR ist das Regelwerk der EU für Medizinprodukte, Software eingeschlossen. Ob etwas darunter fällt, entscheidet die Zweckbestimmung, die der Hersteller angibt. Fällt es darunter und braucht es eine Benannte Stelle, kommen ab dem 2. August 2028 die Hochrisiko-Vorschriften der KI-Verordnung (AI Act) hinzu, wenn die KI selbst das Produkt oder eine Sicherheitsbauteil davon ist.",
   "nuggets.explanation.tag": "Eine Pipeline",
   "nuggets.explanation.question": "Die MDR erfülle ich bereits. Was kommt durch die KI-Verordnung hinzu?",
   "nuggets.explanation.have": "Eine Risikomanagementakte, Testnachweise und Prüfungen nach dem Release.",

@@ -71,7 +71,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     // An explicit ?lang= in the URL would win on reload, so drop it once the user chooses.
     try {
       const u = new URL(window.location.href);
-      if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); window.history.replaceState(null, '', u.toString()); }
+      if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); window.history.replaceState(window.history.state, '', u.toString()); }
     } catch { /* ignore */ }
   }, []);
 

@@ -84,7 +84,7 @@ export const photo: Record<keyof typeof en, string> = {
   "photo.prot.bias.label": "Bias-Tests",
   "photo.prot.bias.detail": "Ausgewogenes Modell: 400/Klasse, Klassengewichte, Sampling nach Hautton. Genauigkeit 82% mit gleichmäßigem Recall über alle Klassen. Ohne Ausgleich: Gesamtwert von 95,5%, aufgebläht durch die Mehrheitsklasse mit 86%, Recall der Minderheitsklasse sinkt auf 72%.",
   "photo.prot.xai.label": "Erklärbarkeit",
-  "photo.prot.xai.detail": "Grad-CAM-Salienzkarte erstellt. Wichtigste Merkmale: Muster der Tintentiefe, Kantenschärfe, Verteilung der Farbsättigung.",
+  "photo.prot.xai.detail": "Erklärung auf Basis der ähnlichsten Trainingsbilder. Deren Muster, Kanten und Farben sehen Sie im Abschnitt „Ein Blick unter die Haube“.",
   "photo.prot.drift.label": "Drift-Überwachung",
   "photo.prot.drift.detail": "Eingabeverteilung mit der Trainings-Baseline verglichen. KL-Divergenz: 0,02. Keine Drift erkannt. Alarmschwelle: 0,15.",
   "photo.prot.trns.label": "Transparenz",
