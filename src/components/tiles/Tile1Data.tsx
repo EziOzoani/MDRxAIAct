@@ -87,7 +87,7 @@ const COMPOSITION = {
     sticker_tattoo: 438,
     pen_drawn: 433,
     not_tattoo: 150,
-    ratio: 12.6,
+    ratio: 36.3, // 5444 / 150, same as imbalance_ratio in training_metadata.json
     badgeColour: 'text-amber-300 bg-amber-950/50 border-amber-800',
     badgeIcon: AlertTriangle,
   },
