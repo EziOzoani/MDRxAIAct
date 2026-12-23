@@ -36,7 +36,7 @@ export const nuggets: Record<keyof typeof en, string> = {
   "nuggets.hood.question": "Kann ich das Modell aktualisieren, ohne alles neu zu machen?",
   "nuggets.hood.have": "Versionierte Daten und Modelle.",
   "nuggets.hood.adds": "Bei Systemen, die nach dem Inverkehrbringen weiterlernen, gelten Änderungen, die Sie bei der ersten Konformitätsbewertung vorab festgelegt und dokumentiert haben, nicht als wesentliche Veränderung. Jede andere wesentliche Veränderung erfordert eine neue Bewertung. Stimmen Sie sich mit Ihrer Benannten Stelle ab.",
-  "nuggets.hood.takeaway": "Jedes Nachtraining ist ein Release. Legen Sie die Arten von Updates vorab fest, etwa neue Daten oder ein Nachtraining, und gehen Sie mit dieser Liste vor dem ersten Update zu Ihrer Benannten Stelle. Versionieren Sie Daten und Modelle und pflegen Sie eine Regressionstest-Suite.",
+  "nuggets.hood.takeaway": "Jedes Nachtraining ist ein Release. Legen Sie die Arten von Updates vorab fest, etwa neue Daten oder ein Nachtraining, und lassen Sie sie bei der ersten Konformitätsbewertung mitprüfen. Versionieren Sie Daten und Modelle und pflegen Sie eine Regressionstest-Suite.",
   "nuggets.hood.know": "DVC und MLflow versionieren Daten und Modelle bereits.",
   "nuggets.protection.ce-marking.label": "CE-Kennzeichnung",
   "nuggets.protection.ce-marking.description": "Konformitätsbewertung",

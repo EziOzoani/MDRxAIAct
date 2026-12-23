@@ -217,7 +217,7 @@ function PreAnalysisContent({
           <div className="flex justify-between">
             <span className="text-slate-500">{t('results.pip.gapLower')}</span>
             <span className={cn("font-mono", metrics.max_gap > 0.20 ? "text-red-500" : "text-green-600")}>
-              {num(metrics.max_gap * 100, 0)}%
+              {t('results.pip.pp', { n: num(metrics.max_gap * 100, 0) })}
             </span>
           </div>
         </div>
@@ -438,7 +438,7 @@ function EngineerPiP({
           {/* Real training metrics from the active model tier */}
           <div className="grid grid-cols-2 gap-2">
             <MetricBox label={t('results.pip.accuracy')} value={`${num(metrics.overall_accuracy * 100, 0)}%`} />
-            <MetricBox label={t('results.pip.eng.gap')} value={`${num(metrics.max_gap * 100, 0)}%`}
+            <MetricBox label={t('results.pip.eng.gap')} value={t('results.pip.pp', { n: num(metrics.max_gap * 100, 0) })}
               warn={metrics.max_gap > 0.20} />
             <MetricBox label={t('results.pip.eng.data')} value={tier === 'balanced' ? t('results.pip.eng.dataBal') : tier === 'unbalanced' ? t('results.pip.eng.dataUnbal') : t('results.pip.eng.dataUncl')} />
             <MetricBox label={t('results.pip.eng.weights')} value={tier === 'balanced' ? t('results.pip.eng.weightsYes') : t('results.pip.eng.weightsNone')} />
