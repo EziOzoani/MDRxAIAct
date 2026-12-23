@@ -58,7 +58,7 @@ export const results: Record<keyof typeof en, string> = {
   "results.res.mc.p.drift.label": "Drift-Überwachung",
   "results.res.mc.p.drift.detail": "Konfidenz des Ergebnisses mit gleitender Baseline verglichen. KL-Divergenz: 0,02. Keine Drift erkannt. Alarm ab 0,15.",
   "results.res.mc.p.trns.label": "Transparenz",
-  "results.res.mc.p.trns.detail": "KI-generiert. ViT-base, trainiert mit 6.315 Bildern (tatvton-tattoo-raw + Openverse/Pexels CC). Klassenverhältnis 12,6:1 vor dem Balancieren. Hauttöne: IV 47%, I-II 1,9%, VI 3,8%. Vollständige Herkunftsnachweise in DATA_HANDLING_LOG.md.",
+  "results.res.mc.p.trns.detail": "KI-generiert. ViT-base, trainiert mit 6.465 Bildern (tatvton-tattoo-raw + Openverse/Pexels CC). Klassenverhältnis 36,3:1 vor dem Balancieren. Hauttöne: IV 47%, I-II 1,9%, VI 3,8%. Vollständige Herkunftsnachweise in DATA_HANDLING_LOG.md.",
   "results.res.mc.p.hum.label": "Menschliche Aufsicht",
   "results.res.mc.p.hum.detail": "Die Schaltflächen „Bestätigen“ und „Ablehnen“ erzwingen eine ärztliche Prüfung. Keine automatische Aktion ohne menschliche Freigabe. Alle Entscheidungen werden protokolliert.",
   "results.res.mc.active": "AKTIV",

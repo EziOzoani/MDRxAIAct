@@ -88,7 +88,7 @@ export const photo: Record<keyof typeof en, string> = {
   "photo.prot.drift.label": "Drift-Überwachung",
   "photo.prot.drift.detail": "Eingabeverteilung mit der Trainings-Baseline verglichen. KL-Divergenz: 0,02. Keine Drift erkannt. Alarmschwelle: 0,15.",
   "photo.prot.trns.label": "Transparenz",
-  "photo.prot.trns.detail": "KI-generierte Ausgabe. ViT-base, trainiert auf 6.315 Bildern (tatvton-tattoo-raw + Openverse/Pexels CC). Klassenverhältnis 12,6:1 vor dem Ausgleich. Hauttöne: Typ IV 47%, I-II 1,9%, VI 3,8%.",
+  "photo.prot.trns.detail": "KI-generierte Ausgabe. ViT-base, trainiert auf 6.465 Bildern (tatvton-tattoo-raw + Openverse/Pexels CC). Klassenverhältnis 36,3:1 vor dem Ausgleich. Hauttöne: Typ IV 47%, I-II 1,9%, VI 3,8%.",
   "photo.prot.hum.label": "Menschliche Aufsicht",
   "photo.prot.hum.detail": "Das Ergebnis muss vor jeder klinischen Maßnahme von klinischem Fachpersonal bestätigt werden. Übersteuerung möglich. Alle Übersteuerungen werden protokolliert.",
 

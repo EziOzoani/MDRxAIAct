@@ -86,7 +86,7 @@ export const photo = {
   'photo.prot.drift.label': 'Drift Monitoring',
   'photo.prot.drift.detail': 'Input distribution compared to training baseline. KL divergence: 0.02. No drift detected. Alert threshold: 0.15.',
   'photo.prot.trns.label': 'Transparency',
-  'photo.prot.trns.detail': 'AI-generated output. ViT-base trained on 6,315 images (tatvton-tattoo-raw + Openverse/Pexels CC). Class ratio 12.6:1 before balancing. Skin tones: Type IV 47%, I-II 1.9%, VI 3.8%.',
+  'photo.prot.trns.detail': 'AI-generated output. ViT-base trained on 6,465 images (tatvton-tattoo-raw + Openverse/Pexels CC). Class ratio 36.3:1 before balancing. Skin tones: Type IV 47%, I-II 1.9%, VI 3.8%.',
   'photo.prot.hum.label': 'Human Oversight',
   'photo.prot.hum.detail': 'Result requires clinician confirmation before any clinical action. Override mechanism available. All overrides logged.',
 

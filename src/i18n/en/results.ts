@@ -56,7 +56,7 @@ export const results = {
   'results.res.mc.p.drift.label': 'Drift Monitoring',
   'results.res.mc.p.drift.detail': 'Result confidence compared to rolling baseline. KL divergence: 0.02. No drift detected. Alert at 0.15.',
   'results.res.mc.p.trns.label': 'Transparency',
-  'results.res.mc.p.trns.detail': 'AI-generated. ViT-base on 6,315 images (tatvton-tattoo-raw + Openverse/Pexels CC). Class ratio 12.6:1 before balancing. Skin tones: IV 47%, I-II 1.9%, VI 3.8%. Full provenance in DATA_HANDLING_LOG.md.',
+  'results.res.mc.p.trns.detail': 'AI-generated. ViT-base on 6,465 images (tatvton-tattoo-raw + Openverse/Pexels CC). Class ratio 36.3:1 before balancing. Skin tones: IV 47%, I-II 1.9%, VI 3.8%. Full provenance in DATA_HANDLING_LOG.md.',
   'results.res.mc.p.hum.label': 'Human Oversight',
   'results.res.mc.p.hum.detail': 'Confirm/Decline buttons enforce clinician review. No automated action without human approval. All decisions logged.',
   'results.res.mc.active': 'ACTIVE',
