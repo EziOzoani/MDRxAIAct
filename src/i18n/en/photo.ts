@@ -76,7 +76,7 @@ export const photo = {
   'photo.prot.pms.label': 'Post-Market Surveillance',
   'photo.prot.pms.detail': 'This prediction logged to PMS database. Periodic safety update report (PSUR) includes aggregate accuracy tracking.',
   'photo.prot.inc.label': 'Incident Reporting',
-  'photo.prot.inc.detail': 'If a user disputes the result, the case is reviewed. Serious incidents are reported to the competent authority under MDR Art. 87 without delay, at the latest within 15 days.',
+  'photo.prot.inc.detail': 'If a user disputes the result, the case is reviewed. Serious incidents are reported to the competent authority under MDR Art. 87 without delay, within 15 days at the latest and sooner in the most serious cases.',
   'photo.prot.ifu.label': 'Instructions for Use',
   'photo.prot.ifu.detail': 'User informed: "AI-assisted result. Not a diagnosis. Consult dermatologist for clinical decisions."',
   'photo.prot.bias.label': 'Bias Testing',

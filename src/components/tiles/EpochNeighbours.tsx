@@ -40,6 +40,7 @@ import { useMemo, useState } from 'react';
 import { Search, AlertTriangle, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n/LanguageContext';
+import type { MessageKey } from '@/i18n';
 
 /** One retrieved training image. Mirrors the hook's neighbour shape. */
 export interface EpochNeighbour {
@@ -129,7 +130,7 @@ export function EpochNeighbours({
   weakSimilarityThreshold = 0.5,
   className,
 }: EpochNeighboursProps) {
-  const { t, num } = useI18n();
+  const { t, num, lang } = useI18n();
   // Null means "follow the data" — the selection tracks the last step until
   // the user picks one, so a late-arriving trajectory does not strand us on a
   // step that no longer exists.
@@ -421,7 +422,7 @@ function NeighbourRow({
                 </span>
               </div>
               <span className="mt-1 block truncate text-center text-[9px] text-muted-foreground">
-                {CLASS_DISPLAY[n.cls] ?? n.cls}
+                {lang === 'de' && (n.cls === 'real_tattoo' || n.cls === 'sticker_tattoo' || n.cls === 'pen_drawn' || n.cls === 'not_tattoo') ? t(`results.pip.class.${n.cls}` as MessageKey) : (CLASS_DISPLAY[n.cls] ?? n.cls)}
               </span>
             </div>
           ))}

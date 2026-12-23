@@ -664,7 +664,7 @@ function BrokenView({
   predictedClass?: PredictedClass;
   baseURL: string;
 }) {
-  const { t, num } = useI18n();
+  const { t, num, lang } = useI18n();
   return (
     <>
       {/* Epoch row, paired training-ref (top) + user image (bottom). */}
@@ -707,7 +707,7 @@ function BrokenView({
                 className="mt-1 text-[11px] font-semibold"
                 style={{ color: confidenceColour(p.confidence) }}
               >
-                {CLASS_DISPLAY[p.predictedLabel] ?? p.predictedLabel}
+                {lang === 'de' && DE_CLASS_OK.has(p.predictedLabel) ? t(`results.pip.class.${p.predictedLabel}` as MessageKey) : (CLASS_DISPLAY[p.predictedLabel] ?? p.predictedLabel)}
               </div>
               <div className="text-[10px] text-muted-foreground">
                 {t('hood.pct', { n: num(p.confidence * 100, 0) })}

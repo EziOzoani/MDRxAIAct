@@ -78,7 +78,7 @@ export const photo: Record<keyof typeof en, string> = {
   "photo.prot.pms.label": "Überwachung nach dem Inverkehrbringen",
   "photo.prot.pms.detail": "Diese Vorhersage wurde in der PMS-Datenbank protokolliert. Der regelmäßig aktualisierte Bericht über die Sicherheit (PSUR) enthält die aggregierte Entwicklung der Genauigkeit.",
   "photo.prot.inc.label": "Meldung von Vorkommnissen",
-  "photo.prot.inc.detail": "Fechten Nutzende das Ergebnis an, wird der Fall geprüft. Schwerwiegende Vorkommnisse werden nach Art. 87 MDR unverzüglich, spätestens nach 15 Tagen, der zuständigen Behörde gemeldet.",
+  "photo.prot.inc.detail": "Fechten Nutzende das Ergebnis an, wird der Fall geprüft. Schwerwiegende Vorkommnisse werden nach Art. 87 MDR unverzüglich der zuständigen Behörde gemeldet, spätestens nach 15 Tagen und in besonders schweren Fällen früher.",
   "photo.prot.ifu.label": "Gebrauchsanweisung",
   "photo.prot.ifu.detail": "Hinweis an Nutzende: „KI-gestütztes Ergebnis. Keine Diagnose. Für klinische Entscheidungen dermatologischen Rat einholen.“",
   "photo.prot.bias.label": "Bias-Tests",
