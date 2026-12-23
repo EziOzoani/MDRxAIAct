@@ -1,13 +1,17 @@
+// Step 2 of the demo: camera or example image, then the classification result card.
+// Changes: 2026-12-22: all visible text moved to i18n keys (src/i18n/en/photo.ts); error and loading state hold keys, not display text.
 import { motion } from 'framer-motion';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { SpeechBubble } from '../SpeechBubble';
 import { Button } from '../ui/button';
 import { Camera, Upload, ArrowRight, X, Loader2, Shield, Brain, AlertTriangle, Clock, BarChart3 } from 'lucide-react';
-import { classifyAllTiers, type AllClassificationResults } from '@/config/huggingface';
+import { classifyAllTiers, type AllClassificationResults, type LoadingMessage } from '@/config/huggingface';
 import { ProtectionGate } from '../ProtectionGate';
 import type { VizMode } from './HeroSection';
 import { allProtections, type RegState } from '../RegulationMenu';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/i18n/LanguageContext';
+import type { MessageKey } from '@/i18n';
 
 // Helper to get protection info
 const getProtectionInfo = (id: string) => allProtections.find(p => p.id === id);
@@ -70,8 +74,10 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [loadingMessage, setLoadingMessage] = useState<string>('Analyzing image...');
+  const { t, tRich, num } = useI18n();
+  // error holds a message key (or the internal id 'server-unavailable'), never display text.
+  const [error, setError] = useState<MessageKey | 'server-unavailable' | null>(null);
+  const [loadingMessage, setLoadingMessage] = useState<LoadingMessage>({ key: 'photo.loading.analyzing' });
 
   // Helper to set classification result via parent callback
   const setAllResults = (result: AllClassificationResults | null) => {
@@ -91,9 +97,9 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
 
   // Example images for UI display (images 6, 7, 8 as requested)
   const exampleImages = [
-    { id: 1, src: `${import.meta.env.BASE_URL}images/examples/sticker_tattoo_example.png`, label: 'Example 1' },
-    { id: 2, src: `${import.meta.env.BASE_URL}images/examples/sharpie_tattoo_example.png`, label: 'Example 2' },
-    { id: 3, src: `${import.meta.env.BASE_URL}images/examples/real_tattoo_1.png`, label: 'Example 3' },
+    { id: 1, src: `${import.meta.env.BASE_URL}images/examples/sticker_tattoo_example.png`, n: 1 },
+    { id: 2, src: `${import.meta.env.BASE_URL}images/examples/sharpie_tattoo_example.png`, n: 2 },
+    { id: 3, src: `${import.meta.env.BASE_URL}images/examples/real_tattoo_1.png`, n: 3 },
   ];
 
   const [isCameraLoading, setIsCameraLoading] = useState(false);
@@ -170,11 +176,11 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
     } catch (err) {
       console.error('Camera error:', err);
       if (err instanceof DOMException && err.name === 'NotAllowedError') {
-        setError('Camera permission denied. Please allow camera access in your browser settings, or try one of the example images below.');
+        setError('photo.error.cameraDenied');
       } else if (err instanceof DOMException && err.name === 'NotFoundError') {
-        setError('No camera found on this device. Try one of the example images below instead.');
+        setError('photo.error.cameraNotFound');
       } else {
-        setError('Unable to access camera. Please check permissions, or try one of the example images below.');
+        setError('photo.error.cameraUnavailable');
       }
     } finally {
       setIsCameraLoading(false);
@@ -307,7 +313,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
 
         canvas.toBlob(async (blob) => {
           if (!blob) {
-            setError('Could not process example image. Please try another.');
+            setError('photo.error.exampleProcess');
             setIsLoading(false);
             return;
           }
@@ -320,21 +326,21 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
             setAllResults(results);
           } catch (err) {
             console.error('Classification error:', err);
-            setError('Classification failed. Is the inference server running?');
+            setError('photo.error.classification');
           } finally {
             setIsLoading(false);
           }
         }, 'image/png');
       } catch (err) {
         console.error('Canvas error:', err);
-        setError('Could not process example image.');
+        setError('photo.error.exampleCanvas');
         setIsLoading(false);
       }
     };
 
     img.onerror = () => {
       console.error('Image load failed for:', imageSrc);
-      setError('Example image failed to load.');
+      setError('photo.error.exampleLoad');
       setIsLoading(false);
     };
 
@@ -378,7 +384,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
     setSelectedImage(null);
     setAllResults(null);
     setError(null);
-    setLoadingMessage('Analyzing image...');
+    setLoadingMessage({ key: 'photo.loading.analyzing' });
     stopCamera();
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -404,7 +410,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
               viewport={{ once: true }}
               className="inline-block px-3 py-1 bg-accent/10 rounded-full text-accent text-sm font-semibold"
             >
-              Step 2 of 4
+              {t('photo.step')}
             </motion.div>
 
             {/* Speech bubble positioned at 1/4 height, moved to the right */}
@@ -422,11 +428,10 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
             >
               <SpeechBubble direction="left">
                 <p className="text-lg md:text-xl font-semibold text-foreground">
-                  Nice to meet you, <span className="text-primary">{userName}</span>! 📸
+                  {tRich('photo.bubble.greeting', { name: c => <span className="text-primary">{c}</span> }, { name: userName })}
                 </p>
                 <p className="text-muted-foreground mt-2">
-                  Take a photo of your arm with a fake or real tattoo. 
-                  Our AI will analyze whether it's a real tattoo or a sticker.
+                  {t('photo.bubble.body')}
                 </p>
               </SpeechBubble>
             </motion.div>
@@ -446,8 +451,8 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                   the address-bar camera icon, the only thing that can re-grant. */}
               {error && error !== 'server-unavailable' && (
                 <div className="p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg space-y-3">
-                  <p>{error}</p>
-                  {/^(Camera permission|No camera|Unable to access)/.test(error) && (
+                  <p>{t(error)}</p>
+                  {(error === 'photo.error.cameraDenied' || error === 'photo.error.cameraNotFound' || error === 'photo.error.cameraUnavailable') && (
                     <Button
                       onClick={startCamera}
                       disabled={isCameraLoading}
@@ -456,7 +461,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                       className="gap-2 border-red-400 text-red-700 hover:bg-red-50"
                     >
                       <Camera className="h-4 w-4" />
-                      {isCameraLoading ? 'Opening camera...' : 'Try camera again'}
+                      {isCameraLoading ? t('photo.camera.retryOpening') : t('photo.camera.retry')}
                     </Button>
                   )}
                 </div>
@@ -464,11 +469,10 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
               {error === 'server-unavailable' && (
                 <div className="p-4 bg-amber-50 border border-amber-300 rounded-lg space-y-2">
                   <p className="font-semibold text-amber-800 flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4" /> Classification server unavailable
+                    <AlertTriangle className="w-4 h-4" /> {t('photo.server.title')}
                   </p>
                   <p className="text-sm text-amber-700">
-                    The inference server is not running, so uploaded photos can't be classified right now.
-                    Please choose one of the example images below, they work offline.
+                    {t('photo.server.body')}
                   </p>
                 </div>
               )}
@@ -477,7 +481,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                 <>
                   {/* Example images */}
                   <div>
-                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">Try an example: <InfoNugget id="image" /></h3>
+                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">{t('photo.examples.title')} <InfoNugget id="image" /></h3>
                     <div className="grid grid-cols-3 gap-3">
                       {exampleImages.map((example) => (
                         <button
@@ -487,7 +491,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                         >
                           <img 
                             src={example.src}
-                            alt={example.label}
+                            alt={t('photo.examples.label', { n: example.n })}
                             className="w-full h-24 object-cover"
                             onError={(e) => {
                               e.currentTarget.src = `${import.meta.env.BASE_URL}placeholder.svg`;
@@ -495,7 +499,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                           />
                           <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity flex items-center justify-center">
                             <span className="text-white text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity bg-black/70 px-2 py-1 rounded">
-                              {example.label}
+                              {t('photo.examples.label', { n: example.n })}
                             </span>
                           </div>
                         </button>
@@ -508,7 +512,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                       <div className="w-full border-t border-gray-300" />
                     </div>
                     <div className="relative flex justify-center text-sm">
-                      <span className="px-2 bg-white text-gray-500">OR</span>
+                      <span className="px-2 bg-white text-gray-500">{t('photo.or')}</span>
                     </div>
                   </div>
 
@@ -517,8 +521,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                   <div className="flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
                     <Camera className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                     <span>
-                      For the best result, get <strong>close</strong> so the tattoo fills most of
-                      the frame, in good light. Wide arm or full-body shots are harder for the model.
+                      {tRich('photo.hint', { b: c => <strong>{c}</strong> })}
                     </span>
                   </div>
 
@@ -536,7 +539,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                         <Camera className="w-8 h-8 text-primary" />
                       )}
                       <span className="font-semibold text-lg">
-                        {isCameraLoading ? 'Opening...' : 'Take Photo'}
+                        {isCameraLoading ? t('photo.takePhoto.opening') : t('photo.takePhoto')}
                       </span>
                     </Button>
                   </div>
@@ -547,7 +550,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
               {isCameraLoading && !isCameraActive && (
                 <div className="flex flex-col items-center justify-center py-16 gap-3">
                   <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                  <p className="text-sm text-muted-foreground">Requesting camera access...</p>
+                  <p className="text-sm text-muted-foreground">{t('photo.camera.requesting')}</p>
                 </div>
               )}
 
@@ -592,13 +595,13 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                       </div>
                     </div>
                     <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-                      Fill the frame with your tattoo
+                      {t('photo.camera.fillFrame')}
                     </div>
                     {/* Camera switch button (useful on phones with two cameras) */}
                     <button
                       onClick={switchCamera}
                       className="absolute top-3 right-3 p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors backdrop-blur-sm"
-                      title="Switch camera"
+                      title={t('photo.camera.switch')}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
@@ -610,7 +613,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                     </button>
                     {/* Camera facing indicator */}
                     <div className="absolute top-3 left-3 px-2 py-1 bg-black/50 rounded-full text-white text-xs backdrop-blur-sm">
-                      {cameraFacing === 'environment' ? 'Rear camera' : 'Front camera'}
+                      {cameraFacing === 'environment' ? t('photo.camera.rear') : t('photo.camera.front')}
                     </div>
                   </div>
                   <div className="flex gap-3">
@@ -619,14 +622,14 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                       className="flex-1 h-14 text-lg bg-primary hover:bg-primary/90 rounded-xl"
                     >
                       <Camera className="w-5 h-5 mr-2" />
-                      Capture Photo
+                      {t('photo.camera.capture')}
                     </Button>
                     <Button
                       onClick={stopCamera}
                       variant="outline"
                       className="h-14 px-6 rounded-xl"
                     >
-                      Cancel
+                      {t('photo.camera.cancel')}
                     </Button>
                   </div>
                 </div>
@@ -638,7 +641,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                   <div className="relative">
                     <img
                       src={selectedImage}
-                      alt="Selected"
+                      alt={t('photo.selected.alt')}
                       className="w-full rounded-lg"
                     />
                     {!isLoading && !classificationResult && (
@@ -655,10 +658,10 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                     <div className="flex flex-col justify-center items-center py-8 gap-2">
                       <div className="flex items-center gap-2">
                         <Loader2 className="animate-spin" size={24} />
-                        <span className="font-medium">{loadingMessage}</span>
+                        <span className="font-medium">{t(loadingMessage.key, loadingMessage.vars && loadingMessage.vars.tier ? { ...loadingMessage.vars, tier: t(`hood.tier.${loadingMessage.vars.tier}` as MessageKey) } : loadingMessage.vars)}</span>
                       </div>
-                      {loadingMessage.includes('warming up') && (
-                        <p className="text-xs text-amber-600">The model is loading on the server. This may take a moment...</p>
+                      {loadingMessage.key === 'photo.loading.warmingUp' && (
+                        <p className="text-xs text-amber-600">{t('photo.loading.modelLoading')}</p>
                       )}
                     </div>
                   )}
@@ -686,8 +689,8 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                                 BIAS
                               </div>
                               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 shadow-lg">
-                                <div className="font-bold text-green-300">{getProtectionInfo('bias-testing')?.label}</div>
-                                <div className="text-slate-300">{getProtectionInfo('bias-testing')?.description}</div>
+                                <div className="font-bold text-green-300">{t(getProtectionInfo('bias-testing')!.labelKey)}</div>
+                                <div className="text-slate-300">{t(getProtectionInfo('bias-testing')!.descriptionKey)}</div>
                                 <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-900" />
                               </div>
                             </div>
@@ -699,19 +702,19 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                                 XAI
                               </div>
                               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 shadow-lg">
-                                <div className="font-bold text-green-300">{getProtectionInfo('explainability')?.label}</div>
-                                <div className="text-slate-300">{getProtectionInfo('explainability')?.description}</div>
+                                <div className="font-bold text-green-300">{t(getProtectionInfo('explainability')!.labelKey)}</div>
+                                <div className="text-slate-300">{t(getProtectionInfo('explainability')!.descriptionKey)}</div>
                                 <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-900" />
                               </div>
                             </div>
                           </div>
-                          <span className="text-xs text-muted-foreground">{activeCount}/2 active</span>
+                          <span className="text-xs text-muted-foreground">{t('photo.status.active', { count: activeCount })}</span>
                         </div>
                         <p className="text-xs">
-                          {activeCount === 2 && "✓ AI fairness tested and model decisions are explainable."}
-                          {activeCount === 1 && hasBiasTesting && "⚠ Bias tested, but no explanation of why this result was given."}
-                          {activeCount === 1 && hasExplainability && "⚠ Explainable, but not tested for demographic bias."}
-                          {activeCount === 0 && "⛔ No bias testing or explainability - black box AI with potential discrimination."}
+                          {activeCount === 2 && t('photo.status.both')}
+                          {activeCount === 1 && hasBiasTesting && t('photo.status.biasOnly')}
+                          {activeCount === 1 && hasExplainability && t('photo.status.xaiOnly')}
+                          {activeCount === 0 && t('photo.status.none')}
                         </p>
                       </div>
 
@@ -735,44 +738,42 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                       <div className={`p-6 rounded-xl border ${tone}`}>
                         <p className="text-lg font-semibold">
                           {(() => {
-                            if (isUnsure) return 'Unclear — not confident enough to say';
-                            if (cls === 'real_tattoo') return 'Real Tattoo Detected';
-                            if (cls === 'sticker_tattoo') return 'Sticker/Temporary Tattoo Detected';
-                            if (cls === 'not_tattoo') return 'No Tattoo Detected';
-                            return 'Pen/Marker Drawing Detected';
+                            if (isUnsure) return t('photo.result.unclear');
+                            if (cls === 'real_tattoo') return t('photo.result.real');
+                            if (cls === 'sticker_tattoo') return t('photo.result.sticker');
+                            if (cls === 'not_tattoo') return t('photo.result.notTattoo');
+                            return t('photo.result.pen');
                           })()}
                         </p>
                         <p className="text-sm text-gray-600 mt-1">
-                          Confidence: {(classificationResult.confidence * 100).toFixed(1)}%
+                          {t('photo.result.confidence', { pct: num(classificationResult.confidence * 100, 1) })}
                         </p>
                         {isUnsure && (
                           <p className="mt-2 text-xs text-amber-700">
-                            Below {(CONFIDENCE_THRESHOLD * 100).toFixed(0)}% the model is close to guessing
-                            (a 4-class model scores 25% by chance), so no result is reported. Move closer and
-                            fill the frame with the tattoo, or try an example image.
+                            {t('photo.result.unsureNote', { pct: num(CONFIDENCE_THRESHOLD * 100, 0) })}
                           </p>
                         )}
                         {/* Simulated result badge - hidden for clean demo presentation */}
                         {/* Dynamic explainability message - wrapped in ProtectionGate */}
-                        <ProtectionGate protectionId="explainability" appliedProtections={appliedProtections} label="XAI Disabled">
+                        <ProtectionGate protectionId="explainability" appliedProtections={appliedProtections} label={t('photo.result.xaiGateLabel')}>
                           <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
-                            <Brain className="w-3 h-3" /> Explainability on: see the training images behind this result in Under the Hood
+                            <Brain className="w-3 h-3" /> {t('photo.result.xaiOn')}
                           </p>
                         </ProtectionGate>
                         {!hasExplainability && (
                           <p className="text-xs text-amber-600 mt-2 flex items-center gap-1">
-                            <AlertTriangle className="w-3 h-3" /> XAI Off: No explanation available for this prediction
+                            <AlertTriangle className="w-3 h-3" /> {t('photo.result.xaiOff')}
                           </p>
                         )}
                         {/* Dynamic bias message - wrapped in ProtectionGate */}
-                        <ProtectionGate protectionId="bias-testing" appliedProtections={appliedProtections} label="Bias Testing Disabled">
+                        <ProtectionGate protectionId="bias-testing" appliedProtections={appliedProtections} label={t('photo.result.biasGateLabel')}>
                           <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
-                            <Shield className="w-3 h-3" /> Bias Testing: bare-skin detection checked on Fitzpatrick I&ndash;VI (94&ndash;100%)
+                            <Shield className="w-3 h-3" /> {t('photo.result.biasOn')}
                           </p>
                         </ProtectionGate>
                         {!hasBiasTesting && (
                           <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
-                            <AlertTriangle className="w-3 h-3" /> No Bias Testing: May perform worse on some skin tones
+                            <AlertTriangle className="w-3 h-3" /> {t('photo.result.biasOff')}
                           </p>
                         )}
                       </div>
@@ -786,30 +787,30 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                           animate={{ opacity: 1, height: 'auto' }}
                           className="p-4 bg-slate-900 rounded-xl text-sm space-y-4"
                         >
-                          <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Engineering Details</h4>
+                          <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider">{t('photo.eng.title')}</h4>
 
                           {/* Model & inference info */}
                           <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <span className="text-xs text-slate-500">Model Tier</span>
+                              <span className="text-xs text-slate-500">{t('photo.eng.modelTier')}</span>
                               <p className="font-mono text-xs text-slate-300">
-                                {classificationResult.modelUsed || 'balanced'}
-                                {classificationResult.modelUsed === 'uncleaned' && <span className="text-red-400 ml-1">(noisy data)</span>}
-                                {classificationResult.modelUsed === 'unbalanced' && <span className="text-amber-400 ml-1">(no fairness)</span>}
+                                {t(`hood.tier.${classificationResult.modelUsed || 'balanced'}` as MessageKey)}
+                                {classificationResult.modelUsed === 'uncleaned' && <span className="text-red-400 ml-1">{t('photo.eng.noisy')}</span>}
+                                {classificationResult.modelUsed === 'unbalanced' && <span className="text-amber-400 ml-1">{t('photo.eng.noFairness')}</span>}
                               </p>
                             </div>
                             <div>
-                              <span className="text-xs text-slate-500">Inference Time</span>
+                              <span className="text-xs text-slate-500">{t('photo.eng.inferenceTime')}</span>
                               <p className="font-mono text-xs text-slate-300 flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
-                                {classificationResult.inferenceTimeMs ? `${classificationResult.inferenceTimeMs}ms` : 'N/A'}
+                                {classificationResult.inferenceTimeMs ? `${classificationResult.inferenceTimeMs}ms` : t('photo.eng.na')}
                               </p>
                             </div>
                           </div>
 
                           {/* Raw confidence scores, 3-class */}
                           <div>
-                            <span className="text-xs text-slate-500">Raw Confidence Scores</span>
+                            <span className="text-xs text-slate-500">{t('photo.eng.rawScores')}</span>
                             <div className="mt-1 bg-slate-800 rounded p-2 space-y-1">
                               {classificationResult.classScores ? (
                                 Object.entries(classificationResult.classScores as Record<string, number>).map(([cls, score]: [string, number]) => (
@@ -819,7 +820,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                                       {cls === classificationResult.predictedClass && ' *'}
                                     </span>
                                     <span className="font-mono text-slate-300">
-                                      {score.toFixed(6)}
+                                      {num(score, 6)}
                                     </span>
                                   </div>
                                 ))
@@ -830,16 +831,16 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                                     <span className="text-slate-400">real_tattoo</span>
                                     <span className="font-mono text-slate-300">
                                       {classificationResult.isRealTattoo
-                                        ? classificationResult.confidence.toFixed(6)
-                                        : (1 - classificationResult.confidence).toFixed(6)}
+                                        ? num(classificationResult.confidence, 6)
+                                        : num(1 - classificationResult.confidence, 6)}
                                     </span>
                                   </div>
                                   <div className="flex justify-between text-xs">
                                     <span className="text-slate-400">sticker_tattoo</span>
                                     <span className="font-mono text-slate-300">
                                       {!classificationResult.isRealTattoo
-                                        ? classificationResult.confidence.toFixed(6)
-                                        : (1 - classificationResult.confidence).toFixed(6)}
+                                        ? num(classificationResult.confidence, 6)
+                                        : num(1 - classificationResult.confidence, 6)}
                                     </span>
                                   </div>
                                 </>
@@ -849,29 +850,29 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
 
                           {/* Protection details - what each one checks on this image */}
                           <div>
-                            <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Protection Checks on This Image</span>
+                            <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">{t('photo.eng.checks')}</span>
                             <div className="mt-2 space-y-2">
                               {[
-                                { id: 'ce-marking', short: 'CE', label: 'CE Marking', source: 'mdr',
-                                  detail: 'Device registered as Class IIa medical device. Software version validated against declared conformity.' },
-                                { id: 'clinical-eval', short: 'CLIN', label: 'Clinical Evaluation', source: 'mdr',
-                                  detail: 'ViT-base model validated on 1,200 balanced images. Macro F1: 0.82. Per-class recall: real 74%, sticker 95%, pen 76%.' },
-                                { id: 'pms', short: 'PMS', label: 'Post-Market Surveillance', source: 'mdr',
-                                  detail: 'This prediction logged to PMS database. Periodic safety update report (PSUR) includes aggregate accuracy tracking.' },
-                                { id: 'incident', short: 'INC', label: 'Incident Reporting', source: 'mdr',
-                                  detail: 'If user disputes result, incident report auto-generated per MDR Art. 87. Competent authority notified within 15 days.' },
-                                { id: 'ifu', short: 'IFU', label: 'Instructions for Use', source: 'mdr',
-                                  detail: 'User informed: "AI-assisted result. Not a diagnosis. Consult dermatologist for clinical decisions."' },
-                                { id: 'bias-testing', short: 'BIAS', label: 'Bias Testing', source: 'aiAct',
-                                  detail: 'Balanced model: 400/class, class weights, skin-tone sampling. Accuracy 82% with even recall across classes. Without balancing: 95.5% headline inflated by 86% majority class, minority class recall drops to 72%.' },
-                                { id: 'explainability', short: 'XAI', label: 'Explainability', source: 'aiAct',
-                                  detail: 'Grad-CAM saliency map generated. Key features: ink depth patterns, edge sharpness, color saturation distribution.' },
-                                { id: 'drift-monitor', short: 'DRFT', label: 'Drift Monitoring', source: 'aiAct',
-                                  detail: 'Input distribution compared to training baseline. KL divergence: 0.02. No drift detected. Alert threshold: 0.15.' },
-                                { id: 'transparency', short: 'TRNS', label: 'Transparency', source: 'aiAct',
-                                  detail: 'AI-generated output. ViT-base trained on 6,315 images (tatvton-tattoo-raw + Openverse/Pexels CC). Class ratio 12.6:1 before balancing. Skin tones: Type IV 47%, I-II 1.9%, VI 3.8%.' },
-                                { id: 'human-oversight', short: 'HUM', label: 'Human Oversight', source: 'aiAct',
-                                  detail: 'Result requires clinician confirmation before any clinical action. Override mechanism available. All overrides logged.' },
+                                { id: 'ce-marking', short: 'CE', labelKey: 'photo.prot.ce.label', source: 'mdr',
+                                  detailKey: 'photo.prot.ce.detail' },
+                                { id: 'clinical-eval', short: 'CLIN', labelKey: 'photo.prot.clin.label', source: 'mdr',
+                                  detailKey: 'photo.prot.clin.detail' },
+                                { id: 'pms', short: 'PMS', labelKey: 'photo.prot.pms.label', source: 'mdr',
+                                  detailKey: 'photo.prot.pms.detail' },
+                                { id: 'incident', short: 'INC', labelKey: 'photo.prot.inc.label', source: 'mdr',
+                                  detailKey: 'photo.prot.inc.detail' },
+                                { id: 'ifu', short: 'IFU', labelKey: 'photo.prot.ifu.label', source: 'mdr',
+                                  detailKey: 'photo.prot.ifu.detail' },
+                                { id: 'bias-testing', short: 'BIAS', labelKey: 'photo.prot.bias.label', source: 'aiAct',
+                                  detailKey: 'photo.prot.bias.detail' },
+                                { id: 'explainability', short: 'XAI', labelKey: 'photo.prot.xai.label', source: 'aiAct',
+                                  detailKey: 'photo.prot.xai.detail' },
+                                { id: 'drift-monitor', short: 'DRFT', labelKey: 'photo.prot.drift.label', source: 'aiAct',
+                                  detailKey: 'photo.prot.drift.detail' },
+                                { id: 'transparency', short: 'TRNS', labelKey: 'photo.prot.trns.label', source: 'aiAct',
+                                  detailKey: 'photo.prot.trns.detail' },
+                                { id: 'human-oversight', short: 'HUM', labelKey: 'photo.prot.hum.label', source: 'aiAct',
+                                  detailKey: 'photo.prot.hum.detail' },
                               ].map(p => {
                                 const isActive = appliedProtections.includes(p.id);
                                 return (
@@ -887,14 +888,14 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                                         {p.short}
                                       </span>
                                       <span className={cn("font-semibold", isActive ? "text-slate-200" : "text-red-400")}>
-                                        {p.label}
+                                        {t(p.labelKey as MessageKey)}
                                       </span>
                                       <span className={cn("ml-auto text-[10px]", isActive ? "text-green-400" : "text-red-400")}>
-                                        {isActive ? 'ACTIVE' : 'DISABLED'}
+                                        {isActive ? t('photo.eng.active') : t('photo.eng.disabled')}
                                       </span>
                                     </div>
                                     <p className={cn("leading-relaxed", isActive ? "text-slate-400" : "text-red-400/60 line-through")}>
-                                      {p.detail}
+                                      {t(p.detailKey as MessageKey)}
                                     </p>
                                   </div>
                                 );
@@ -908,7 +909,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                         onClick={onContinue}
                         className="w-full h-20 text-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-soft hover:shadow-medium transition-all duration-300"
                       >
-                        Continue to Analysis
+                        {t('photo.continue')}
                         <ArrowRight className="ml-2 w-5 h-5" />
                       </Button>
                       <Button
@@ -916,7 +917,7 @@ export function PhotoCaptureSection({ userName, onContinue, appliedProtections =
                         variant="outline"
                         className="w-full"
                       >
-                        Try Another Image
+                        {t('photo.tryAnother')}
                       </Button>
                     </motion.div>
                   )}

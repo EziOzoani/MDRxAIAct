@@ -21,7 +21,7 @@ import { RiskThermometer } from '@/components/RiskThermometer';
 import { PiPWindow } from '@/components/PiPWindow';
 import { selectActiveResult, type AllClassificationResults } from '@/config/huggingface';
 import { FEATURE_FLAGS } from '@/config/features';
-import { StoryStrip } from '@/components/nuggets/StoryStrip';
+import { LanguageToggle } from '@/components/LanguageToggle';
 
 type Step = 'hero' | 'mdr' | 'name' | 'photo' | 'results' | 'hood';
 export type Perspective = 'doctor' | 'engineer';
@@ -252,7 +252,7 @@ const Index = () => {
       {!hideBear && <PersistentBear currentStep={currentStep} />}
 
       {/* Story strip for the (i) info notes (display only) */}
-      <StoryStrip currentStep={currentStep} hidden={hideBear} />
+      <LanguageToggle />
 
       {/* Hero Section */}
       <HeroSection

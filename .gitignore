@@ -72,3 +72,6 @@ dataset_collection/embeddings_checkpoint/
 dataset_collection/scripts/data/
 dataset_collection/data/
 dataset_collection/models/*/checkpoint-*/
+
+# Local secrets (never commit)
+.env.local

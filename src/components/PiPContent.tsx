@@ -13,6 +13,7 @@
  *   - PiPWindow.tsx (sole consumer)
  *
  * Changes:
+ *   2026-12-22: All displayed text moved to the i18n layer (en/de); logic still uses internal ids.
  *   2026-03-02: Rewritten to be step-aware with contextual panels per demo step
  *   2026-03-02: Fixed 3-class scores, uses real modelUsed tier and skinToneMetrics
  *   2026-03-02: Initial static version with doctor/engineer split
@@ -25,6 +26,8 @@ import type { RegState } from './RegulationMenu';
 import { allProtections } from './RegulationMenu';
 import { HUGGING_FACE_CONFIG } from '@/config/huggingface';
 import type { ModelTier, PredictedClass } from '@/config/huggingface';
+import { useI18n } from '@/i18n/LanguageContext';
+import type { MessageKey } from '@/i18n';
 
 type Step = 'hero' | 'mdr' | 'name' | 'photo' | 'results' | 'hood';
 
@@ -37,11 +40,11 @@ interface PiPContentProps {
   expanded?: boolean;
 }
 
-const CLASS_DISPLAY: Record<PredictedClass, string> = {
-  real_tattoo: 'Real Tattoo',
-  sticker_tattoo: 'Sticker/Temporary Tattoo',
-  pen_drawn: 'Pen/Marker Drawing',
-  not_tattoo: 'No Tattoo',
+const CLASS_DISPLAY: Record<PredictedClass, MessageKey> = {
+  real_tattoo: 'results.pip.class.real_tattoo',
+  sticker_tattoo: 'results.pip.class.sticker_tattoo',
+  pen_drawn: 'results.pip.class.pen_drawn',
+  not_tattoo: 'results.pip.class.not_tattoo',
 };
 
 /** Derive which model tier the current protections imply. */
@@ -124,6 +127,7 @@ function PreAnalysisContent({
   regState: RegState;
   expanded: boolean;
 }) {
+  const { t, num } = useI18n();
   const tier = inferModelTier(appliedProtections);
   const metrics = getMetricsForTier(tier);
   const mdrActive = regState === 'both' || regState === 'mdrOnly';
@@ -135,28 +139,28 @@ function PreAnalysisContent({
       <div className="space-y-3">
         <div className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300">
           <Activity className="w-4 h-4 text-green-500" />
-          System Status
+          {t('results.pip.status.title')}
         </div>
 
         <div className="space-y-2">
           <StatusRow
-            label="MDR Baseline"
+            label={t('results.pip.status.mdr')}
             active={mdrActive}
-            activeText="Active, Class IIa medical device"
-            inactiveText="Disabled"
+            activeText={t('results.pip.status.mdrOn')}
+            inactiveText={t('results.pip.status.mdrOff')}
           />
           <StatusRow
-            label="AI Act Obligations"
+            label={t('results.pip.status.ai')}
             active={aiActActive}
-            activeText="Active, High-risk AI requirements"
-            inactiveText="Off, No additional AI safeguards"
+            activeText={t('results.pip.status.aiOn')}
+            inactiveText={t('results.pip.status.aiOff')}
           />
         </div>
 
         <p className="text-xs text-slate-500 leading-relaxed">
           {perspective === 'engineer'
-            ? `Model tier: ${tier}. Accuracy: ${(metrics.overall_accuracy * 100).toFixed(0)}%. Skin-tone gap: ${(metrics.max_gap * 100).toFixed(0)}%.`
-            : 'This device is MDR-compliant by default. Toggle AI Act in the menu to see additional obligations.'}
+            ? t('results.pip.status.eng', { tier: t(`hood.tier.${tier}` as MessageKey), acc: num(metrics.overall_accuracy * 100, 0), gap: num(metrics.max_gap * 100, 0) })
+            : t('results.pip.status.doc')}
         </p>
 
         {expanded && (
@@ -172,13 +176,13 @@ function PreAnalysisContent({
       <div className="space-y-3">
         <div className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300">
           <Cpu className="w-4 h-4 text-indigo-500" />
-          Model Ready
+          {t('results.pip.ready.title')}
         </div>
         <p className="text-xs text-slate-500">
-          ViT-base classifier ({tier}) loaded on CPU. Waiting for image input.
+          {t('results.pip.ready.body', { tier: t(`hood.tier.${tier}` as MessageKey) })}
         </p>
         <div className="flex items-center justify-between text-xs">
-          <span className="text-slate-500">Active protections</span>
+          <span className="text-slate-500">{t('results.pip.ready.active')}</span>
           <span className="font-bold text-slate-700 dark:text-slate-300">
             {appliedProtections.length}/{allProtections.length}
           </span>
@@ -193,27 +197,27 @@ function PreAnalysisContent({
     <div className="space-y-3">
       <div className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300">
         <Eye className="w-4 h-4 text-amber-500" />
-        Awaiting Image
+        {t('results.pip.await.title')}
       </div>
       <p className="text-xs text-slate-500">
         {perspective === 'engineer'
-          ? `Will classify using tattoo-${tier} model. 4-class output: real_tattoo, sticker_tattoo, pen_drawn, not_tattoo.`
-          : 'Select or upload an image. The AI will determine if it is a real tattoo, sticker, pen drawing, or not a tattoo at all.'}
+          ? t('results.pip.await.eng', { tier })
+          : t('results.pip.await.doc')}
       </p>
       {perspective === 'engineer' && (
         <div className="bg-slate-50 dark:bg-slate-700/50 rounded-lg p-2 text-xs space-y-1">
           <div className="flex justify-between">
-            <span className="text-slate-500">Model</span>
+            <span className="text-slate-500">{t('results.pip.model')}</span>
             <span className="font-mono text-slate-700 dark:text-slate-300">tattoo-{tier}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-500">Accuracy</span>
-            <span className="font-mono text-slate-700 dark:text-slate-300">{(metrics.overall_accuracy * 100).toFixed(0)}%</span>
+            <span className="text-slate-500">{t('results.pip.accuracy')}</span>
+            <span className="font-mono text-slate-700 dark:text-slate-300">{num(metrics.overall_accuracy * 100, 0)}%</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-500">Skin-tone gap</span>
+            <span className="text-slate-500">{t('results.pip.gapLower')}</span>
             <span className={cn("font-mono", metrics.max_gap > 0.20 ? "text-red-500" : "text-green-600")}>
-              {(metrics.max_gap * 100).toFixed(0)}%
+              {num(metrics.max_gap * 100, 0)}%
             </span>
           </div>
         </div>
@@ -238,6 +242,7 @@ function DoctorPiP({
   appliedProtections: string[];
   expanded: boolean;
 }) {
+  const { t, num } = useI18n();
   const hasHumanOversight = appliedProtections.includes('human-oversight');
   const predictedClass: PredictedClass = classificationResult.predictedClass
     || (classificationResult.isRealTattoo ? 'real_tattoo' : 'sticker_tattoo');
@@ -265,13 +270,13 @@ function DoctorPiP({
       {/* Verdict badge */}
       <div className={`flex items-center gap-2 px-3 py-2 rounded-lg font-bold border ${verdictColour}`}>
         {isReal ? <Check className="w-5 h-5" /> : <X className="w-5 h-5" />}
-        <span className="text-base">{CLASS_DISPLAY[predictedClass]}</span>
+        <span className="text-base">{t(CLASS_DISPLAY[predictedClass])}</span>
       </div>
 
       {/* Confidence */}
       <div className="flex items-center justify-between text-sm">
-        <span className="text-slate-500">Confidence</span>
-        <span className="font-bold text-slate-700 text-base">{(confidence * 100).toFixed(1)}%</span>
+        <span className="text-slate-500">{t('results.pip.confidence')}</span>
+        <span className="font-bold text-slate-700 text-base">{num(confidence * 100, 1)}%</span>
       </div>
 
       {/* Confidence bar */}
@@ -282,23 +287,23 @@ function DoctorPiP({
       {/* Step-contextual patient guidance */}
       <p className="text-xs text-slate-500 leading-relaxed">
         {currentStep === 'results' || currentStep === 'hood'
-          ? getDetailedGuidance(predictedClass)
-          : getShortGuidance(predictedClass)}
+          ? getDetailedGuidance(predictedClass, t)
+          : getShortGuidance(predictedClass, t)}
       </p>
 
       {/* Human oversight status, shown on results/hood steps */}
       {(currentStep === 'results' || currentStep === 'hood') && !hasHumanOversight && (
         <div className="p-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 rounded-lg">
-          <p className="text-xs text-amber-800 dark:text-amber-300 font-semibold">Human Oversight Off</p>
+          <p className="text-xs text-amber-800 dark:text-amber-300 font-semibold">{t('results.pip.doc.oversightOff')}</p>
           <p className="text-[10px] text-amber-700 dark:text-amber-400 mt-0.5">
-            Results cannot be confirmed for clinical use without human-in-the-loop review.
+            {t('results.pip.doc.oversightOffBody')}
           </p>
         </div>
       )}
       {(currentStep === 'results' || currentStep === 'hood') && hasHumanOversight && (
         <div className="p-2 bg-green-50 dark:bg-green-950/30 border border-green-300 dark:border-green-700 rounded-lg">
           <p className="text-xs text-green-700 dark:text-green-300 flex items-center gap-1">
-            <Check className="w-3 h-3" /> Human review required before clinical action
+            <Check className="w-3 h-3" /> {t('results.pip.doc.reviewRequired')}
           </p>
         </div>
       )}
@@ -313,23 +318,21 @@ function DoctorPiP({
               asserted a competence it does not have. In a demonstrator about
               medical-device regulation that is the exact failure mode being
               taught, so the panel now describes the classification only. */}
-          <h4 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">What the model determined</h4>
+          <h4 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">{t('results.pip.doc.determined')}</h4>
 
-          <InfoCard icon={<AlertCircle className="w-3.5 h-3.5 text-blue-500" />} title="Classification">
-            {predictedClass === 'real_tattoo' && 'Classified as a permanent tattoo — ink judged to sit under the skin.'}
-            {predictedClass === 'sticker_tattoo' && 'Classified as a temporary transfer applied to the skin surface.'}
-            {predictedClass === 'pen_drawn' && 'Classified as pen or marker drawn on the skin surface.'}
-            {predictedClass === 'not_tattoo' && 'No tattoo, transfer or drawing detected in this image.'}
+          <InfoCard icon={<AlertCircle className="w-3.5 h-3.5 text-blue-500" />} title={t('results.pip.doc.classification')}>
+            {predictedClass === 'real_tattoo' && t('results.pip.doc.cls.real')}
+            {predictedClass === 'sticker_tattoo' && t('results.pip.doc.cls.sticker')}
+            {predictedClass === 'pen_drawn' && t('results.pip.doc.cls.pen')}
+            {predictedClass === 'not_tattoo' && t('results.pip.doc.cls.none')}
           </InfoCard>
 
-          <InfoCard icon={<Clock className="w-3.5 h-3.5 text-blue-500" />} title="Scope">
-            This system distinguishes tattoo types only. It does not assess skin
-            health and has not been evaluated for lesions, allergic reactions or
-            any other clinical question.
+          <InfoCard icon={<Clock className="w-3.5 h-3.5 text-blue-500" />} title={t('results.pip.doc.scope')}>
+            {t('results.pip.doc.scopeBody')}
           </InfoCard>
 
-          <InfoCard icon={<Shield className="w-3.5 h-3.5 text-blue-500" />} title="Regulatory Note">
-            AI-assisted result, not a diagnosis. Final clinical determination must be made by a qualified healthcare professional per MDR requirements.
+          <InfoCard icon={<Shield className="w-3.5 h-3.5 text-blue-500" />} title={t('results.pip.doc.regNote')}>
+            {t('results.pip.doc.regNoteBody')}
           </InfoCard>
         </div>
       )}
@@ -352,6 +355,7 @@ function EngineerPiP({
   appliedProtections: string[];
   expanded: boolean;
 }) {
+  const { t, num } = useI18n();
   const activeCount = appliedProtections.length;
   const totalCount = allProtections.length;
   const tier: ModelTier = classificationResult.modelUsed || inferModelTier(appliedProtections);
@@ -364,11 +368,11 @@ function EngineerPiP({
       {/* Model info, now shows real tier */}
       <div className="flex items-center gap-2 text-sm">
         <Cpu className="w-4 h-4 text-indigo-500" />
-        <span className="text-slate-500">Model:</span>
+        <span className="text-slate-500">{t('results.pip.eng.model')}</span>
         <span className="font-mono text-xs text-slate-700 dark:text-slate-300">
           tattoo-{tier}
-          {tier === 'uncleaned' && <span className="text-red-400 ml-1">(noisy)</span>}
-          {tier === 'unbalanced' && <span className="text-amber-400 ml-1">(biased)</span>}
+          {tier === 'uncleaned' && <span className="text-red-400 ml-1">{t('results.pip.eng.noisy')}</span>}
+          {tier === 'unbalanced' && <span className="text-amber-400 ml-1">{t('results.pip.eng.biased')}</span>}
         </span>
       </div>
 
@@ -384,12 +388,12 @@ function EngineerPiP({
                 {cls}{cls === predictedClass ? ' *' : ''}
               </span>
               <span className="font-mono text-slate-700 dark:text-slate-300">
-                {(score as number).toFixed(4)}
+                {num(score as number, 4)}
               </span>
             </div>
           ))
         ) : (
-          <p className="text-xs text-slate-400">Scores not available</p>
+          <p className="text-xs text-slate-400">{t('results.pip.eng.noScores')}</p>
         )}
       </div>
 
@@ -397,7 +401,7 @@ function EngineerPiP({
       <div className="flex items-center justify-between text-sm">
         <div className="flex items-center gap-1.5">
           <Shield className="w-4 h-4 text-green-500" />
-          <span className="text-slate-500">Protections</span>
+          <span className="text-slate-500">{t('results.pip.eng.protections')}</span>
         </div>
         <span className={cn(
           "font-bold",
@@ -414,11 +418,11 @@ function EngineerPiP({
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-slate-500">Inference</span>
+            <span className="text-slate-500">{t('results.pip.eng.inference')}</span>
           </div>
           <span className="font-mono text-slate-700 dark:text-slate-300">
             {classificationResult.inferenceTimeMs}ms
-            {classificationResult.isSimulated && ' (simulated)'}
+            {classificationResult.isSimulated && ` ${t('results.pip.eng.simulated')}`}
           </span>
         </div>
       )}
@@ -428,30 +432,30 @@ function EngineerPiP({
         <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-700">
           {/* Step-contextual heading */}
           <h4 className="text-xs font-bold text-indigo-500 uppercase tracking-wider">
-            {currentStep === 'results' || currentStep === 'hood' ? 'Full Audit Trail' : 'Model Metrics'}
+            {currentStep === 'results' || currentStep === 'hood' ? t('results.pip.eng.audit') : t('results.pip.eng.metrics')}
           </h4>
 
           {/* Real training metrics from the active model tier */}
           <div className="grid grid-cols-2 gap-2">
-            <MetricBox label="Accuracy" value={`${(metrics.overall_accuracy * 100).toFixed(0)}%`} />
-            <MetricBox label="Skin-tone Gap" value={`${(metrics.max_gap * 100).toFixed(0)}%`}
+            <MetricBox label={t('results.pip.accuracy')} value={`${num(metrics.overall_accuracy * 100, 0)}%`} />
+            <MetricBox label={t('results.pip.eng.gap')} value={`${num(metrics.max_gap * 100, 0)}%`}
               warn={metrics.max_gap > 0.20} />
-            <MetricBox label="Training Data" value={tier === 'balanced' ? '400/class' : tier === 'unbalanced' ? '12.6:1 ratio' : '10.2:1 + noisy'} />
-            <MetricBox label="Class Weights" value={tier === 'balanced' ? 'Yes (1.0)' : 'None'} />
+            <MetricBox label={t('results.pip.eng.data')} value={tier === 'balanced' ? t('results.pip.eng.dataBal') : tier === 'unbalanced' ? t('results.pip.eng.dataUnbal') : t('results.pip.eng.dataUncl')} />
+            <MetricBox label={t('results.pip.eng.weights')} value={tier === 'balanced' ? t('results.pip.eng.weightsYes') : t('results.pip.eng.weightsNone')} />
           </div>
 
           {/* Skin-tone breakdown */}
           {metrics.per_skin_tone && (
             <div className="bg-slate-50 dark:bg-slate-700/50 rounded-lg p-2 space-y-1">
-              <span className="text-[10px] text-slate-500 font-semibold">Fitzpatrick Accuracy</span>
+              <span className="text-[10px] text-slate-500 font-semibold">{t('results.pip.eng.fitz')}</span>
               {Object.entries(metrics.per_skin_tone).map(([tone, acc]) => (
                 <div key={tone} className="flex justify-between text-[11px]">
-                  <span className="text-slate-500">Type {tone}</span>
+                  <span className="text-slate-500">{t('results.pip.eng.type', { tone })}</span>
                   <span className={cn(
                     "font-mono",
                     (acc as number) < 0.70 ? "text-red-500" : "text-slate-700 dark:text-slate-300",
                   )}>
-                    {((acc as number) * 100).toFixed(0)}%
+                    {num((acc as number) * 100, 0)}%
                   </span>
                 </div>
               ))}
@@ -527,17 +531,18 @@ function MetricBox({ label, value, warn }: { label: string; value: string; warn?
 }
 
 function ProtectionDetailList({ appliedProtections }: { appliedProtections: string[] }) {
-  const protectionDetails = [
-    { id: 'ce-marking', short: 'CE', detail: 'Class IIa. Software version validated.', source: 'mdr' },
-    { id: 'clinical-eval', short: 'CLIN', detail: 'ViT-base on balanced 4-class dataset. Validated per MDR.', source: 'mdr' },
-    { id: 'pms', short: 'PMS', detail: 'Prediction logged. PSUR tracking active.', source: 'mdr' },
-    { id: 'incident', short: 'INC', detail: 'MDR Art. 87 pathway ready.', source: 'mdr' },
-    { id: 'ifu', short: 'IFU', detail: 'AI-assisted disclaimer shown to user.', source: 'mdr' },
-    { id: 'bias-testing', short: 'BIAS', detail: 'Balanced 4-class model vs unbalanced. Headline accuracy hides bias.', source: 'aiAct' },
-    { id: 'explainability', short: 'XAI', detail: 'Grad-CAM saliency map generated.', source: 'aiAct' },
-    { id: 'drift-monitor', short: 'DRFT', detail: 'KL div: 0.02. Threshold: 0.15.', source: 'aiAct' },
-    { id: 'transparency', short: 'TRNS', detail: 'Model card and data docs public.', source: 'aiAct' },
-    { id: 'human-oversight', short: 'HUM', detail: 'Clinician confirmation required.', source: 'aiAct' },
+  const { t } = useI18n();
+  const protectionDetails: { id: string; short: string; detail: MessageKey; source: string }[] = [
+    { id: 'ce-marking', short: 'CE', detail: 'results.pip.p.ce', source: 'mdr' },
+    { id: 'clinical-eval', short: 'CLIN', detail: 'results.pip.p.clin', source: 'mdr' },
+    { id: 'pms', short: 'PMS', detail: 'results.pip.p.pms', source: 'mdr' },
+    { id: 'incident', short: 'INC', detail: 'results.pip.p.inc', source: 'mdr' },
+    { id: 'ifu', short: 'IFU', detail: 'results.pip.p.ifu', source: 'mdr' },
+    { id: 'bias-testing', short: 'BIAS', detail: 'results.pip.p.bias', source: 'aiAct' },
+    { id: 'explainability', short: 'XAI', detail: 'results.pip.p.xai', source: 'aiAct' },
+    { id: 'drift-monitor', short: 'DRFT', detail: 'results.pip.p.drift', source: 'aiAct' },
+    { id: 'transparency', short: 'TRNS', detail: 'results.pip.p.trns', source: 'aiAct' },
+    { id: 'human-oversight', short: 'HUM', detail: 'results.pip.p.hum', source: 'aiAct' },
   ];
 
   return (
@@ -558,10 +563,10 @@ function ProtectionDetailList({ appliedProtections }: { appliedProtections: stri
               {p.short}
             </span>
             <span className={cn("flex-1", isActive ? "text-slate-600 dark:text-slate-400" : "text-red-400 line-through")}>
-              {p.detail}
+              {t(p.detail)}
             </span>
             <span className={cn("text-[9px] font-bold flex-shrink-0", isActive ? "text-green-500" : "text-red-400")}>
-              {isActive ? 'ON' : 'OFF'}
+              {isActive ? t('results.pip.on') : t('results.pip.off')}
             </span>
           </div>
         );
@@ -578,22 +583,22 @@ function ProtectionDetailList({ appliedProtections }: { appliedProtections: stri
 // like "regular skin checks recommended" or "no clinical concern" are advice
 // this system is not qualified to give: it was trained to tell tattoo types
 // apart and has never been evaluated against a clinical endpoint.
-function getShortGuidance(cls: PredictedClass): string {
-  if (cls === 'real_tattoo') return 'Classified as a permanent tattoo.';
-  if (cls === 'sticker_tattoo') return 'Classified as a temporary transfer tattoo.';
-  if (cls === 'not_tattoo') return 'No tattoo detected in the image.';
-  return 'Classified as pen or marker drawn on skin.';
+function getShortGuidance(cls: PredictedClass, t: (key: MessageKey) => string): string {
+  if (cls === 'real_tattoo') return t('results.pip.short.real');
+  if (cls === 'sticker_tattoo') return t('results.pip.short.sticker');
+  if (cls === 'not_tattoo') return t('results.pip.short.none');
+  return t('results.pip.short.pen');
 }
 
-function getDetailedGuidance(cls: PredictedClass): string {
+function getDetailedGuidance(cls: PredictedClass, t: (key: MessageKey) => string): string {
   if (cls === 'real_tattoo') {
-    return 'The model judged the ink to sit under the skin rather than on it. This is a classification of tattoo type only — it says nothing about the condition of the skin.';
+    return t('results.pip.long.real');
   }
   if (cls === 'sticker_tattoo') {
-    return 'The model judged this to be a transfer applied to the skin surface, rather than ink under the skin.';
+    return t('results.pip.long.sticker');
   }
   if (cls === 'not_tattoo') {
-    return 'The image does not appear to contain a tattoo, transfer or drawing. Point the camera at the marking you want classified.';
+    return t('results.pip.long.none');
   }
-  return 'The model judged this to be pigment drawn onto the skin surface, such as pen, marker or henna.';
+  return t('results.pip.long.pen');
 }

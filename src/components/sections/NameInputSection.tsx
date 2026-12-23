@@ -1,3 +1,10 @@
+/**
+ * Purpose:
+ *   Step 1: asks for the visitor's name.
+ *
+ * Changes:
+ *   2026-12-22: Visible text moved to the i18n layer (src/i18n/en/flow.ts).
+ */
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Input } from '../ui/input';
@@ -5,6 +12,7 @@ import { Button } from '../ui/button';
 import { ArrowRight, FileText, Eye, Shield, Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { allProtections, type RegState } from '../RegulationMenu';
+import { useI18n } from '@/i18n/LanguageContext';
 
 // Helper to get protection info
 const getProtectionInfo = (id: string) => allProtections.find(p => p.id === id);
@@ -16,6 +24,7 @@ interface NameInputSectionProps {
 }
 
 export function NameInputSection({ onSubmit, regState = 'both', appliedProtections = [] }: NameInputSectionProps) {
+  const { t } = useI18n();
   const [name, setName] = useState('');
 
   // Check protections relevant to this step
@@ -59,25 +68,25 @@ export function NameInputSection({ onSubmit, regState = 'both', appliedProtectio
                   viewport={{ once: true }}
                   className="inline-block px-3 py-1 bg-accent/10 rounded-full text-accent text-sm font-semibold"
                 >
-                  Step 1 of 4
+                  {t('flow.name.step')}
                 </motion.div>
                 <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-                  Let's Get Started!
+                  {t('flow.name.title')}
                 </h2>
                 <p className="text-muted-foreground">
-                  Let's get to know each other, tell me your name
+                  {t('flow.name.intro')}
                 </p>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <label htmlFor="name" className="text-sm font-medium text-foreground">
-                    Your Name
+                    {t('flow.name.label')}
                   </label>
                   <Input
                     id="name"
                     type="text"
-                    placeholder="Enter your name..."
+                    placeholder={t('flow.name.placeholder')}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="h-14 text-lg bg-background border-2 border-border focus:border-primary transition-colors rounded-xl"
@@ -89,7 +98,7 @@ export function NameInputSection({ onSubmit, regState = 'both', appliedProtectio
                   disabled={!name.trim()}
                   className="w-full h-14 text-lg font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-soft hover:shadow-medium transition-all duration-300 disabled:opacity-50"
                 >
-                  Continue
+                  {t('flow.name.cta')}
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </form>

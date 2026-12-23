@@ -17,6 +17,8 @@
  *   - src/pages/Index.tsx (Step 6 of the flow)
  *
  * Changes:
+ *   2026-12-22: Header and speech-bubble text moved to the i18n layer (hood.ts).
+ *   2026-12-22: Footer block text moved to the i18n layer (flow.ts, flow.footer.*).
  *   2026-05-18: Stripped out the four legacy view modes, their helper
  *               components (MonitoringDashboard, IncidentScenarios,
  *               RiskRequirementsView, StatCard) and the "Ready to explore
@@ -27,6 +29,7 @@
 import { motion } from 'framer-motion';
 import { useCallback, useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/i18n/LanguageContext';
 import { Eye } from 'lucide-react';
 import { allProtections, type RegState } from '../RegulationMenu';
 import { SpeechBubble } from '../SpeechBubble';
@@ -66,6 +69,7 @@ interface UnderTheHoodSectionProps {
 
 
 export function UnderTheHoodSection({ userName, onCardExpandedChange, regState = 'both', appliedProtections = [], onToggleProtection, userImageUrl, classificationResult }: UnderTheHoodSectionProps) {
+  const { t, tRich } = useI18n();
   const [hasExpandedCard, setHasExpandedCard] = useState(false);
 
   // Pre-fetch nearest-neighbour images for all three tiers in parallel. Tier
@@ -150,15 +154,16 @@ export function UnderTheHoodSection({ userName, onCardExpandedChange, regState =
           className="text-center mb-6"
         >
           <div className="inline-block px-3 py-1 bg-accent/10 rounded-full text-accent text-sm font-semibold mb-4">
-            Step 4 of 4
+            {t('hood.section.step')}
           </div>
           <h2 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">
-            Let's Look <span className="text-gradient">Under the Hood</span>
+            {tRich('hood.section.title', { g: c => <span className="text-gradient">{c}</span> })}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
-            Pick a card to flip it over. Toggle the shields and watch the
-            <span className="text-primary font-medium"> data</span> and the
-            <span className="text-accent font-medium"> model</span> react in real time, to your own image.
+            {tRich('hood.section.intro', {
+              data: c => <span className="text-primary font-medium">{c}</span>,
+              model: c => <span className="text-accent font-medium">{c}</span>,
+            })}
           </p>
 
           {/* Removed the protection-summary panel: it counted shields already
@@ -184,11 +189,10 @@ export function UnderTheHoodSection({ userName, onCardExpandedChange, regState =
           >
             <SpeechBubble direction="left">
               <p className="text-sm font-semibold text-foreground">
-                Put on your lab coat, {userName}! 🔬
+                {t('hood.section.bubbleTitle', { name: userName })}
               </p>
               <p className="text-muted-foreground mt-1 text-xs">
-                Flip a card and toggle the shields, watch how the data and model
-                react to your own image.
+                {t('hood.section.bubbleBody')}
               </p>
             </SpeechBubble>
           </motion.div>
@@ -237,16 +241,16 @@ export function UnderTheHoodSection({ userName, onCardExpandedChange, regState =
             <div className="flex items-center gap-3">
               <img
                 src={`${baseURL}images/brand/appliedai-logo.svg`}
-                alt="appliedAI Institute for Europe"
+                alt={t('flow.footer.alt.appliedai')}
                 className="h-7 w-auto"
               />
-              <span className="hidden text-[11px] text-muted-foreground sm:inline">appliedAI Institute for Europe gGmbH</span>
+              <span className="hidden text-[11px] text-muted-foreground sm:inline">{t('flow.footer.org')}</span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="hidden text-[11px] text-muted-foreground sm:inline">Bayerisches Staatsministerium für Digitales</span>
+              <span className="hidden text-[11px] text-muted-foreground sm:inline">{t('flow.footer.ministry')}</span>
               <img
                 src={`${baseURL}images/brand/baiaa-logo-black.svg`}
-                alt="Bavarian AI Act Accelerator"
+                alt={t('flow.footer.alt.baiaa')}
                 className="h-8 w-auto opacity-90"
               />
             </div>
@@ -254,26 +258,21 @@ export function UnderTheHoodSection({ userName, onCardExpandedChange, regState =
 
           <div className="mx-auto mt-5 max-w-3xl text-center">
             <p className="text-[12px] leading-relaxed text-muted-foreground">
-              A two-year project funded by the Bavarian State Ministry of Digital
-              Affairs, led by the{' '}
-              <span className="font-semibold" style={{ color: ACCENT }}>appliedAI Institute for Europe</span>
-              {' '}with LMU, TUM, and TH Nuremberg, supporting SMEs, start-ups, and the
-              public sector in complying with the EU AI Act.
+              {tRich('flow.footer.project', { b: c => <span className="font-semibold" style={{ color: ACCENT }}>{c}</span> })}
             </p>
             <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              The appliedAI Institute for Europe gGmbH is supported by the IPAI Foundation gGmbH.
+              {t('flow.footer.support')}
             </p>
           </div>
         </div>
 
         <div className="border-t border-border/70">
           <div className="container mx-auto px-6 py-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Copyright © 2026 appliedAI Institute for Europe gGmbH, licensed under the{' '}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline" style={{ color: ACCENT }}>CC BY-SA 4.0 license</a>
+            {tRich('flow.footer.copyright', { a: c => <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline" style={{ color: ACCENT }}>{c}</a> })}
             {' · '}
-            <a href="https://practical-ai-act.eu/latest/imprint/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline" style={{ color: ACCENT }}>Imprint</a>
+            <a href="https://practical-ai-act.eu/latest/imprint/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline" style={{ color: ACCENT }}>{t('flow.footer.imprint')}</a>
             {' · '}
-            <a href="https://practical-ai-act.eu/latest/privacy/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline" style={{ color: ACCENT }}>Privacy Policy</a>
+            <a href="https://practical-ai-act.eu/latest/privacy/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline" style={{ color: ACCENT }}>{t('flow.footer.privacy')}</a>
           </div>
         </div>
       </footer>

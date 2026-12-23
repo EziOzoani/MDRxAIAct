@@ -21,6 +21,7 @@
  *   - src/components/sections/UnderTheHoodSection.tsx
  *
  * Changes:
+ *   2026-12-22: All visible text moved to the i18n layer (hood.ts); numbers use num().
  *   2026-05-18: Initial — Tile 1 with resting / expanded / flipped states,
  *               reactive to RegState for data composition bars.
  */
@@ -35,6 +36,7 @@ import { RedactionStrip } from './RedactionStrip';
 import { TileBanner } from './TileBanner';
 import { cn } from '@/lib/utils';
 import { InfoNugget } from '../nuggets/InfoNugget';
+import { useI18n } from '@/i18n/LanguageContext';
 
 interface Tile1DataProps {
   regState: RegState;
@@ -77,7 +79,6 @@ const COMPOSITION = {
     pen_drawn: 400,
     not_tattoo: 400,
     ratio: 1.0,
-    label: 'Balanced',
     badgeColour: 'text-emerald-300 bg-emerald-950/50 border-emerald-800',
     badgeIcon: CheckCircle2,
   },
@@ -87,7 +88,6 @@ const COMPOSITION = {
     pen_drawn: 433,
     not_tattoo: 150,
     ratio: 12.6,
-    label: 'Imbalanced',
     badgeColour: 'text-amber-300 bg-amber-950/50 border-amber-800',
     badgeIcon: AlertTriangle,
   },
@@ -97,7 +97,6 @@ const COMPOSITION = {
     pen_drawn: 494,
     not_tattoo: 350,
     ratio: 14.0,
-    label: 'Uncleaned + Imbalanced',
     badgeColour: 'text-red-300 bg-red-950/50 border-red-800',
     badgeIcon: AlertTriangle,
   },
@@ -138,6 +137,7 @@ export function Tile1Data({
   similarityLoading,
   onToggleProtection,
 }: Tile1DataProps) {
+  const { t, tRich, num, int } = useI18n();
   const [state, setState] = useState<'resting' | 'expanded' | 'flipped'>('resting');
 
   const tier = tierForState(appliedProtections);
@@ -220,13 +220,13 @@ export function Tile1Data({
           <div className="rounded-full border-2 border-primary/40 bg-card p-5 shadow-soft">
             <BarChart3 className="h-10 w-10 text-primary" />
           </div>
-          <span className="text-2xl font-extrabold tracking-[0.35em] text-primary">DATA</span>
+          <span className="text-2xl font-extrabold tracking-[0.35em] text-primary">{t('hood.t1.cardTitle')}</span>
           <motion.span
             animate={{ opacity: [0.5, 1, 0.5] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
             className="text-xs font-medium text-muted-foreground"
           >
-            tap to reveal →
+            {t('hood.tapToReveal')}
           </motion.span>
         </div>
 
@@ -267,7 +267,7 @@ export function Tile1Data({
           <button
             onClick={() => setState('resting')}
             className="absolute -top-3 -right-3 z-10 rounded-full bg-muted p-2 text-foreground hover:bg-muted/70 shadow-soft border border-border"
-            aria-label="Close"
+            aria-label={t('hood.close')}
           >
             <X className="h-4 w-4" />
           </button>
@@ -283,7 +283,7 @@ export function Tile1Data({
             {topBanners.length > 0 && (
               <div className="mb-3 space-y-1.5">
                 {topBanners.map((e, i) => (
-                  <TileBanner key={i} severity={e.severity} label={e.label} detail={e.detail} />
+                  <TileBanner key={i} severity={e.severity} label={t(e.labelKey)} detail={e.detailKey ? t(e.detailKey) : undefined} />
                 ))}
               </div>
             )}
@@ -306,7 +306,7 @@ export function Tile1Data({
                 <div className="min-w-0">
                   <h3 className="flex items-center gap-2 text-lg font-bold text-foreground truncate">
                     <Database className="h-4 w-4 text-primary shrink-0" />
-                    The Data Behind Your Result
+                    {t('hood.t1.title')}
                     <InfoNugget id="hood" />
                   </h3>
                   <p className={cn(
@@ -322,9 +322,7 @@ export function Tile1Data({
                         each tier: overall accuracy, and the bare-skin class
                         where the imbalance actually bites — 150 not_tattoo
                         images against 5,444 real_tattoo in the skewed tiers. */}
-                    {tier === 'balanced' && '81% correct on held-out photos. Bare skin: 12/12.'}
-                    {tier === 'unbalanced' && '58% correct on held-out photos. Bare skin: 0/12.'}
-                    {tier === 'uncleaned' && '56% correct on held-out photos. Bare skin: 0/12.'}
+                    {t(`hood.t1.measured.${tier}`)}
                   </p>
                 </div>
               </div>
@@ -340,11 +338,11 @@ export function Tile1Data({
                       : 'bg-amber-600 text-white hover:bg-amber-700',
                   )}
                   title={appliedProtections.includes('bias-testing')
-                    ? 'Turn Bias Testing off, see the skewed neighbours'
-                    : 'Turn Bias Testing on, restore balanced sampling'}
+                    ? t('hood.t1.biasOffTitle')
+                    : t('hood.t1.biasOnTitle')}
                 >
                   <Shield className="h-3.5 w-3.5" />
-                  {appliedProtections.includes('bias-testing') ? 'Show bias' : 'Hide bias'}
+                  {appliedProtections.includes('bias-testing') ? t('hood.t1.showBias') : t('hood.t1.hideBias')}
                 </button>
               )}
 
@@ -359,19 +357,19 @@ export function Tile1Data({
             {/* Top row, user image + training samples */}
             <div className="flex flex-wrap gap-6">
               <div className="flex-shrink-0">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your Image</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('hood.t1.yourImage')}</p>
                 <div className="h-32 w-32 overflow-hidden rounded-xl border-2 border-border bg-muted flex items-center justify-center">
                   {userImageUrl ? (
-                    <img src={userImageUrl} alt="Your upload" className="h-full w-full object-cover" />
+                    <img src={userImageUrl} alt={t('hood.t1.yourUpload')} className="h-full w-full object-cover" />
                   ) : (
-                    <span className="text-sm text-muted-foreground text-center">User<br />Photo</span>
+                    <span className="text-sm text-muted-foreground text-center">{t('hood.t1.userL1')}<br />{t('hood.t1.userL2')}</span>
                   )}
                 </div>
               </div>
 
               <div className="flex-1 min-w-[200px]">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Nearest Neighbours In The {composition.label} Dataset
+                  {t('hood.t1.nearest', { label: t(`hood.t1.label.${tier}`) })}
                 </p>
                 <NeighbourGrid
                   similarity={similarity}
@@ -387,10 +385,10 @@ export function Tile1Data({
                 rather than just toggling a text label. */}
             <div className="mt-6 border-t border-border pt-5">
               <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                What the {tier} model trained on
+                {t('hood.t1.trainedOn', { tier: t(`hood.tier.${tier}`) })}
               </p>
 
-              <RedactionStrip active={!!perClassRedaction} label={perClassRedaction?.label}>
+              <RedactionStrip active={!!perClassRedaction} label={perClassRedaction ? t(perClassRedaction.labelKey) : undefined}>
                 <div className="space-y-2">
                   {/* The counts are a property of the tier, not of the photo, so
                       on their own the chart looks inert between images. Marking
@@ -423,7 +421,7 @@ export function Tile1Data({
                         }`}>{count}</span>
                         {isYours && (
                           <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-primary">
-                            yours
+                            {t('hood.t1.yours')}
                           </span>
                         )}
                       </div>
@@ -433,14 +431,14 @@ export function Tile1Data({
               </RedactionStrip>
 
               <div className="mt-4 flex items-center justify-between gap-3">
-                <RedactionStrip active={!!sourceRedaction} label={sourceRedaction?.label}>
+                <RedactionStrip active={!!sourceRedaction} label={sourceRedaction ? t(sourceRedaction.labelKey) : undefined}>
                   <span className="text-xs text-muted-foreground">
-                    Total: <span className="font-mono text-foreground/80">{total.toLocaleString()}</span> images
+                    {tRich('hood.t1.total', { n: c => <span className="font-mono text-foreground/80">{c}</span> }, { value: int(total) })}
                   </span>
                 </RedactionStrip>
                 <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${composition.badgeColour}`}>
                   <BadgeIcon className="h-3.5 w-3.5" />
-                  {composition.label}, {composition.ratio}× ratio
+                  {t('hood.t1.ratio', { label: t(`hood.t1.label.${tier}`), ratio: Number.isInteger(composition.ratio) ? String(composition.ratio) : num(composition.ratio, 1) })}
                 </span>
               </div>
             </div>
@@ -451,7 +449,7 @@ export function Tile1Data({
             {bottomCallouts.length > 0 && (
               <div className="mt-4 space-y-2">
                 {bottomCallouts.map((e, i) => (
-                  <TileBanner key={i} severity={e.severity} label={e.label} detail={e.detail} />
+                  <TileBanner key={i} severity={e.severity} label={t(e.labelKey)} detail={e.detailKey ? t(e.detailKey) : undefined} />
                 ))}
               </div>
             )}
@@ -460,7 +458,7 @@ export function Tile1Data({
                 standard "not a diagnosis" line. */}
             {!ifuHidden && (
               <p className="mt-4 text-center text-[10px] italic text-muted-foreground">
-                AI-assisted result · Not a diagnosis · Consult a clinician
+                {t('hood.ifu')}
               </p>
             )}
 
@@ -477,56 +475,40 @@ export function Tile1Data({
           >
             <div className="mb-4 flex items-center gap-2">
               <Shield className="h-5 w-5 text-accent" />
-              <h3 className="text-xl font-bold text-foreground">Why This Matters</h3>
+              <h3 className="text-xl font-bold text-foreground">{t('hood.t1.whyTitle')}</h3>
             </div>
 
             <div className="space-y-3">
               <div className="rounded-xl border-l-4 border-primary bg-muted/40 p-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                  MDR, Clinical Evaluation
+                  {t('hood.t1.mdrHead')}
                 </p>
                 {/* Body text is redacted when Explainability is off, the
                     reasoning the regulator wants to see is what gets hidden. */}
-                <RedactionStrip active={!!flipMdrRedaction} label={flipMdrRedaction?.label}>
+                <RedactionStrip active={!!flipMdrRedaction} label={flipMdrRedaction ? t(flipMdrRedaction.labelKey) : undefined}>
                   <p className="mt-1 text-sm text-foreground/80">
-                    Clinical evaluation requires evidence that training data represents the intended
-                    patient population. Insufficient diversity invalidates the device's intended use claim.
+                    {t('hood.t1.mdrBody')}
                   </p>
                 </RedactionStrip>
               </div>
 
               <div className="rounded-xl border-l-4 border-accent bg-muted/40 p-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  AI Act, Article 10 (Data Governance)
+                  {t('hood.t1.aiactHead')}
                 </p>
-                <RedactionStrip active={!!flipAiActRedaction} label={flipAiActRedaction?.label}>
+                <RedactionStrip active={!!flipAiActRedaction} label={flipAiActRedaction ? t(flipAiActRedaction.labelKey) : undefined}>
                   <p className="mt-1 text-sm text-foreground/80">
-                    Training data must be relevant, representative, and free of errors.
-                    Bias in datasets must be detected and corrected. Data governance practices must be documented.
+                    {t('hood.t1.aiactBody')}
                   </p>
                 </RedactionStrip>
               </div>
 
               <div className="rounded-xl border border-amber-800/50 bg-amber-950/30 p-4">
                 <p className="text-sm text-amber-200">
-                  {tier === 'balanced' ? (
-                    <>
-                      <strong>You're seeing the balanced model.</strong> Equal counts across all four classes,
-                      Fitzpatrick-balanced bare-skin images, and class weights, what compliance actually looks like.
-                    </>
-                  ) : tier === 'unbalanced' ? (
-                    <>
-                      <strong>Without bias testing, this model scores 96.5% overall</strong>, but only because
-                      it overfits to <code>real_tattoo</code> (99.6%) and barely sees <code>not_tattoo</code>
-                      (47% on epoch 1, only 150 training images). The headline hides the bias.
-                    </>
-                  ) : (
-                    <>
-                      <strong>Without transparency, you can't even audit the data.</strong> This model was
-                      trained on noisy, unfiltered images mixed with edge cases like henna and body paint -
-                      labels themselves are unreliable.
-                    </>
-                  )}
+                  {tRich(`hood.t1.note.${tier}`, {
+                    strong: c => <strong>{c}</strong>,
+                    code: c => <code>{c}</code>,
+                  })}
                 </p>
               </div>
             </div>
@@ -537,7 +519,7 @@ export function Tile1Data({
                 className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-xs font-semibold text-foreground/80 hover:bg-muted/70 transition-colors"
               >
                 <RotateCw className="h-3.5 w-3.5" />
-                tap to flip back
+                {t('hood.flipBack')}
               </button>
             </div>
           </div>
@@ -562,6 +544,7 @@ interface NeighbourGridProps {
 }
 
 function NeighbourGrid({ similarity, loading, baseURL, tier }: NeighbourGridProps) {
+  const { t, tRich, num, lang } = useI18n();
   // Loading state — show 8 pulsing skeleton tiles while KNN is in flight.
   if (loading && !similarity) {
     return (
@@ -577,7 +560,7 @@ function NeighbourGrid({ similarity, loading, baseURL, tier }: NeighbourGridProp
           ))}
         </div>
         <p className="mt-1 text-center text-[10px] text-muted-foreground/70">
-          Finding your nearest neighbours…
+          {t('hood.t1.finding')}
         </p>
       </div>
     );
@@ -600,7 +583,7 @@ function NeighbourGrid({ similarity, loading, baseURL, tier }: NeighbourGridProp
           ))}
         </div>
         <p className="mt-1 text-center text-[10px] text-muted-foreground/70 italic">
-          Upload an image to see your nearest training-set neighbours
+          {t('hood.t1.uploadHint')}
         </p>
       </div>
     );
@@ -612,7 +595,7 @@ function NeighbourGrid({ similarity, loading, baseURL, tier }: NeighbourGridProp
   if (neighbours.length === 0) {
     return (
       <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-4 text-center text-xs text-amber-200">
-        {similarity.warning ?? `No similar images available in the ${tier} dataset.`}
+        {(lang === 'de' ? null : similarity.warning) ?? t('hood.t1.noSimilar', { tier: t(`hood.tier.${tier}`) })}
       </div>
     );
   }
@@ -649,14 +632,14 @@ function NeighbourGrid({ similarity, loading, baseURL, tier }: NeighbourGridProp
                 <div className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border bg-muted/50 p-1 text-center">
                   <ImageOff className="h-4 w-4 text-muted-foreground/70" />
                   <span className="text-[8px] leading-tight text-muted-foreground">
-                    image
+                    {t('hood.t1.imgL1')}
                     <br />
-                    unavailable
+                    {t('hood.t1.imgL2')}
                   </span>
                 </div>
               )}
               <span className="absolute bottom-1 right-1 rounded bg-slate-900/85 px-1 py-0.5 text-[9px] font-mono text-foreground leading-none">
-                {n.similarity.toFixed(2)}
+                {num(n.similarity, 2)}
               </span>
             </div>
           ))}
@@ -664,12 +647,13 @@ function NeighbourGrid({ similarity, loading, baseURL, tier }: NeighbourGridProp
       </AnimatePresence>
       {meanSim !== null && (
         <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
-          Mean similarity:{' '}
-          <span className="font-mono text-foreground">{meanSim.toFixed(2)}</span>
-          {' · '}
-          <span className="text-muted-foreground">
-            {meanSim >= 0.75 ? 'strong fit' : meanSim >= 0.55 ? 'moderate fit' : 'weak fit'}
-          </span>
+          {tRich('hood.t1.meanSim', {
+            v: c => <span className="font-mono text-foreground">{c}</span>,
+            f: c => <span className="text-muted-foreground">{c}</span>,
+          }, {
+            value: num(meanSim, 2),
+            fit: t(meanSim >= 0.75 ? 'hood.t1.fitStrong' : meanSim >= 0.55 ? 'hood.t1.fitModerate' : 'hood.t1.fitWeak'),
+          })}
         </p>
       )}
     </div>
@@ -678,10 +662,11 @@ function NeighbourGrid({ similarity, loading, baseURL, tier }: NeighbourGridProp
 
 // ─── Helper: Tier dial (sits inside the header strip) ───────────────────
 function TierDial({ tier }: { tier: 'balanced' | 'unbalanced' | 'uncleaned' }) {
+  const { t } = useI18n();
   const config = {
-    balanced:   { color: '#15803d', light: '#22c55e',  label: 'BAL', icon: CheckCircle2 },
-    unbalanced: { color: '#b45309', light: '#f59e0b',  label: 'UNB', icon: AlertTriangle },
-    uncleaned:  { color: '#b91c1c', light: '#f87171',  label: 'RAW', icon: AlertTriangle },
+    balanced:   { color: '#15803d', light: '#22c55e',  label: t('hood.t1.dial.balanced'), icon: CheckCircle2 },
+    unbalanced: { color: '#b45309', light: '#f59e0b',  label: t('hood.t1.dial.unbalanced'), icon: AlertTriangle },
+    uncleaned:  { color: '#b91c1c', light: '#f87171',  label: t('hood.t1.dial.uncleaned'), icon: AlertTriangle },
   } as const;
   const c = config[tier];
   const Icon = c.icon;
@@ -692,7 +677,7 @@ function TierDial({ tier }: { tier: 'balanced' | 'unbalanced' | 'uncleaned' }) {
         background: `radial-gradient(circle at 30% 30%, ${c.light}, ${c.color} 70%)`,
         borderColor: '#ffffffaa',
       }}
-      title={`Dataset tier: ${tier}`}
+      title={t('hood.t1.dialTitle', { tier: t(`hood.tier.${tier}`) })}
     >
       <Icon className="h-7 w-7 text-white drop-shadow" strokeWidth={2.5} />
       <span
@@ -707,11 +692,12 @@ function TierDial({ tier }: { tier: 'balanced' | 'unbalanced' | 'uncleaned' }) {
 
 // ─── Helper: Dog-ear flip-invite (corner curl) ───────────────────────────
 function DogEar({ visible, onFlip }: { visible: boolean; onFlip: () => void }) {
+  const { t } = useI18n();
   if (!visible) return null;
   return (
     <motion.button
       onClick={onFlip}
-      aria-label="Flip card, view regulatory rationale"
+      aria-label={t('hood.flipAria')}
       animate={{ y: [0, -2, 0] }}
       transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
       className="group absolute bottom-0 right-0 h-14 w-14 cursor-pointer"
@@ -728,7 +714,7 @@ function DogEar({ visible, onFlip }: { visible: boolean; onFlip: () => void }) {
         <line x1="56" y1="22" x2="22" y2="56" stroke="hsl(var(--primary))" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
       </svg>
       <span className="absolute bottom-1 right-1 text-[8px] font-bold uppercase tracking-widest text-primary group-hover:text-primary">
-        why?
+        {t('hood.why')}
       </span>
     </motion.button>
   );

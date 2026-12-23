@@ -1,6 +1,32 @@
+/**
+ * Purpose:
+ *   Catches render errors and shows a retry card (reads the saved language itself, as it sits above the provider).
+ *
+ * Changes:
+ *   2026-12-22: Visible text moved to the i18n layer (src/i18n/en/flow.ts).
+ */
 import React, { Component, ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DE, EN, type MessageKey } from "@/i18n";
+
+// The boundary sits above <LanguageProvider>, so it cannot use useI18n().
+// It reads the same choice (?lang=, then the saved one) straight from the browser.
+function isDe(): boolean {
+  try {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    return (q === "de" || q === "en" ? q : window.localStorage.getItem("mdr-lang")) === "de";
+  } catch { return false; }
+}
+
+function tr(key: MessageKey): string {
+  let lang = "en";
+  try {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    lang = q === "de" || q === "en" ? q : window.localStorage.getItem("mdr-lang") || "en";
+  } catch { /* storage blocked: English */ }
+  return ((lang === "de" && DE[key]) || EN[key]) as string;
+}
 
 interface Props {
   children: ReactNode;
@@ -43,17 +69,17 @@ export class ErrorBoundary extends Component<Props, State> {
               <AlertTriangle className="w-8 h-8 text-red-600" />
             </div>
             <h2 className="mt-4 text-2xl font-bold text-center text-gray-900">
-              Something went wrong
+              {tr('flow.error.title')}
             </h2>
             <p className="mt-2 text-center text-gray-600">
-              {this.state.error?.message || "An unexpected error occurred"}
+              {(!isDe() && this.state.error?.message) || tr('flow.error.fallback')}
             </p>
             <Button
               onClick={this.handleReset}
               className="mt-6 w-full"
               variant="default"
             >
-              Try Again
+              {tr('flow.error.retry')}
             </Button>
           </div>
         </div>

@@ -4,16 +4,20 @@
  *   so reviewers' wording changes are a one-file edit.
  *
  * Dependencies:
- *   None, pure data.
+ *   - src/i18n (MessageKey; the wording itself lives in src/i18n/en/nuggets.ts and de/nuggets.ts)
  *
  * Used by:
  *   - src/components/nuggets/InfoNugget.tsx (renders one entry by screen id)
  *   - src/components/nuggets/StoryStrip.tsx (the "From README to release" strip)
  *
  * Changes:
+ *   2026-12-22: i18n. NUGGETS now holds message keys; resolveNugget(id, t) returns the text in the
+ *   current language. EUR-Lex links follow the language (sourceLinks(lang)). Citations stay English.
  *   2026-12-04: Wording update from review: Food for thought first, Welcome and Photo reworded.
  *   2026-12-03: Initial, six entries. Additive only; no app behaviour depends on this file.
  */
+
+import type { MessageKey } from '@/i18n';
 
 export type NuggetId = 'welcome' | 'explanation' | 'image' | 'results' | 'confirm' | 'hood';
 
@@ -45,69 +49,95 @@ export interface FullNugget {
 
 export type Nugget = NoteNugget | FullNugget;
 
-export const STORY_TITLE = 'From README to release';
+/** The same shapes with message keys in place of the text (where stays a citation string). */
+interface KeyedNote { kind: 'note'; tag: MessageKey; hideTag?: boolean; takeaway?: MessageKey; text?: MessageKey; where: string }
+interface KeyedFull { kind: 'full'; tag: MessageKey; question: MessageKey; have: MessageKey; adds: MessageKey; takeaway: MessageKey; know: MessageKey; where: string }
+export type KeyedNugget = KeyedNote | KeyedFull;
+
+/** Message key of the strip title ('From README to release'). */
+export const STORY_TITLE_KEY: MessageKey = 'nuggets.story.title';
 
 /** Order of the strip at the bottom left. */
 export const NUGGET_ORDER: NuggetId[] = ['welcome', 'explanation', 'image', 'results', 'confirm', 'hood'];
 
+/** Link targets for the citation prefixes. EUR-Lex ends in /eng; use sourceLinks(lang) for the language. */
 export const SOURCE_LINKS = {
   'AI Act': "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
   MDR: "https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng",
   'MDCG 2025-6': "https://health.ec.europa.eu/medical-devices-sector/new-regulations/guidance-mdcg-endorsed-documents-and-other-guidance_en",
 } as const;
 
-export const NUGGETS: Record<NuggetId, Nugget> = {
+export const NUGGETS: Record<NuggetId, KeyedNugget> = {
   welcome: {
     kind: 'note',
-    tag: "README rules",
-    text: "The MDR is the EU's rulebook for medical devices, software included. What the maker says it is for decides whether it counts. If it counts and needs a notified body, the AI Act adds high-risk rules for its AI, from 2 August 2028.",
+    tag: 'nuggets.welcome.tag',
+    text: 'nuggets.welcome.text',
     where: "MDR Art. 2(1), 2(12); AI Act Art. 6(1), 113 (as amended)",
   },
   explanation: {
     kind: 'full',
-    tag: "One pipeline",
-    question: "I already do MDR. What does the AI Act add?",
-    have: "A risk file, test evidence and post-release checks.",
-    adds: "A few AI questions in the same technical file and the same assessment: data, logs, explaining outputs, human oversight. The high-risk rules apply from 2 Aug 2028 to AI medical devices that need a notified body.",
-    takeaway: "Your technical file is your CI pipeline output, and the AI Act adds a few checks to the same pipeline. List your existing documents under data, logs, explaining outputs and human oversight, and see which stages are already covered.",
-    know: "MDCG 2025-6 is the EU's joint Q&A on the two laws.",
+    tag: 'nuggets.explanation.tag',
+    question: 'nuggets.explanation.question',
+    have: 'nuggets.explanation.have',
+    adds: 'nuggets.explanation.adds',
+    takeaway: 'nuggets.explanation.takeaway',
+    know: 'nuggets.explanation.know',
     where: "AI Act Art. 6(1), 11(2), 43(3), 113 (as amended)",
   },
   image: {
     kind: 'note',
-    tag: "Food for thought",
+    tag: 'nuggets.image.tag',
     hideTag: true,
-    takeaway: "Your test inputs decide what you learn about the model. A photo set that misses real conditions, such as other skin tones, cameras or lighting, can pass every test and still fail in the clinic.",
+    takeaway: 'nuggets.image.takeaway',
     where: "AI Act Art. 10(2)(f)-(g), 10(3)",
   },
   results: {
     kind: 'full',
-    tag: "Works on my dataset",
-    question: "Can I trust that confidence score?",
-    have: "The model's own score.",
-    adds: "No required accuracy number. You choose the metrics and thresholds first, test against them, and state them in the instructions for use.",
-    takeaway: "Ask how often a score is right on photos like this one. Keep track of the metrics and thresholds, set before you test, and report per subgroup as well as overall. A passing test is not a release decision.",
-    know: "A model card is a one-page home for this.",
+    tag: 'nuggets.results.tag',
+    question: 'nuggets.results.question',
+    have: 'nuggets.results.have',
+    adds: 'nuggets.results.adds',
+    takeaway: 'nuggets.results.takeaway',
+    know: 'nuggets.results.know',
     where: "AI Act Art. 9(8), 13(3)(b)(ii), 15(3)",
   },
   confirm: {
     kind: 'full',
-    tag: "No rubber stamps",
-    question: "Is a Confirm button enough human oversight?",
-    have: "A review screen.",
-    adds: "The person can understand the result, override it and stop it, and the design guards against rubber-stamping.",
-    takeaway: "Approving a pull request without opening the diff is not a review. Could you tell later who confirmed what, and what they saw? Reviewers need to see what the model saw, watch for automation bias, and be able to override or stop.",
-    know: "Your existing event log is a good place to start.",
+    tag: 'nuggets.confirm.tag',
+    question: 'nuggets.confirm.question',
+    have: 'nuggets.confirm.have',
+    adds: 'nuggets.confirm.adds',
+    takeaway: 'nuggets.confirm.takeaway',
+    know: 'nuggets.confirm.know',
     where: "AI Act Art. 12, 14(3), 14(4)",
   },
   hood: {
     kind: 'full',
-    tag: "Pre-approved changes",
-    question: "Can I update the model without redoing everything?",
-    have: "Versioned data and models.",
-    adds: "Retrains you plan, document and get assessed upfront are not a substantial modification. Anything else may need a new assessment, and your notified body decides.",
-    takeaway: "Every retrain is a release. Agree the update types in advance, such as new data or a retrain, and take that list to your notified body before the first update. Version the data and models, and keep a regression suite.",
-    know: "DVC and MLflow already version data and models.",
+    tag: 'nuggets.hood.tag',
+    question: 'nuggets.hood.question',
+    have: 'nuggets.hood.have',
+    adds: 'nuggets.hood.adds',
+    takeaway: 'nuggets.hood.takeaway',
+    know: 'nuggets.hood.know',
     where: "AI Act Art. 3(23), Annex IV 2(f); MDR Annex IX 4.10 (class III and some IIb); MDCG 2025-6 Q30",
   },
 };
+
+/** SOURCE_LINKS with the EUR-Lex language segment switched for German (/eng becomes /deu). */
+export function sourceLinks(lang: string): Record<keyof typeof SOURCE_LINKS, string> {
+  if (lang !== 'de') return { ...SOURCE_LINKS };
+  return {
+    'AI Act': SOURCE_LINKS['AI Act'].replace(/\/eng$/, '/deu'),
+    MDR: SOURCE_LINKS.MDR.replace(/\/eng$/, '/deu'),
+    'MDCG 2025-6': SOURCE_LINKS['MDCG 2025-6'],
+  };
+}
+
+/** One nugget with its text looked up for the current language: resolveNugget(id, t). */
+export function resolveNugget(id: NuggetId, t: (key: MessageKey) => string): Nugget {
+  const n = NUGGETS[id];
+  if (n.kind === 'note') {
+    return { kind: 'note', tag: t(n.tag), hideTag: n.hideTag, takeaway: n.takeaway && t(n.takeaway), text: n.text && t(n.text), where: n.where };
+  }
+  return { kind: 'full', tag: t(n.tag), question: t(n.question), have: t(n.have), adds: t(n.adds), takeaway: t(n.takeaway), know: t(n.know), where: n.where };
+}

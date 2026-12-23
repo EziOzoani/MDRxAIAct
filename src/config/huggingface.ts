@@ -1,5 +1,7 @@
 // Hugging Face configuration for tattoo classification
 // Three models: balanced, unbalanced, uncleaned — each maps to an AI Act protection state
+// Changes: 2026-12-22: loading messages are now message keys (LoadingMessage) so the UI can translate them.
+import type { MessageKey } from '@/i18n';
 export const HUGGING_FACE_CONFIG = {
   // Model 1: Balanced — cleaned + balanced data, class weights, skin-tone sampling
   // Used when ALL protections are ON
@@ -95,7 +97,13 @@ const LABEL_MAP: Record<string, string> = {
   'LABEL_3': 'not_tattoo',
 };
 
-type LoadingCallback = (message: string) => void;
+/** A loading message as a key plus values, so the UI translates it at render time. */
+export interface LoadingMessage {
+  key: MessageKey;
+  vars?: Record<string, string | number>;
+}
+
+type LoadingCallback = (message: LoadingMessage) => void;
 
 export type ModelTier = 'balanced' | 'unbalanced' | 'uncleaned';
 
@@ -195,7 +203,7 @@ async function classifySingleTier(
     try {
       const url = `${HUGGING_FACE_CONFIG.API_URL}${modelId}`;
 
-      onLoadingMessage?.(`Classifying image (${tier})...`);
+      onLoadingMessage?.({ key: 'photo.loading.classifying', vars: { tier } });
 
       // Without a timeout an unreachable backend leaves the browser in TCP
       // connect-retry for minutes, so the UI sits on "Classifying image..."
@@ -215,7 +223,7 @@ async function classifySingleTier(
           break;
         }
         const waitSec = Math.ceil(HUGGING_FACE_CONFIG.RETRY_DELAY_MS / 1000);
-        onLoadingMessage?.(`Model warming up... retry ${retries}/${HUGGING_FACE_CONFIG.MAX_RETRIES} (waiting ${waitSec}s)`);
+        onLoadingMessage?.({ key: 'photo.loading.warmingUp', vars: { retry: retries, max: HUGGING_FACE_CONFIG.MAX_RETRIES, sec: waitSec } });
         await new Promise(resolve => setTimeout(resolve, HUGGING_FACE_CONFIG.RETRY_DELAY_MS));
         continue;
       }
@@ -254,7 +262,7 @@ async function classifySingleTier(
 
   // Server failed — only simulate for example images, error for user uploads
   if (allowSimulation) {
-    onLoadingMessage?.('Running demo simulation...');
+    onLoadingMessage?.({ key: 'photo.loading.simulation' });
     const delay = 800 + Math.random() * 400;
     await new Promise(resolve => setTimeout(resolve, delay));
     const sim = createSmartSimulation(imageBlob, Math.round(performance.now() - startTime), tier);
@@ -306,7 +314,7 @@ export async function classifyAllTiers(
     });
     if (!probe.ok) throw new Error(`health ${probe.status}`);
   } catch {
-    onLoadingMessage?.('Cannot reach the classification server.');
+    onLoadingMessage?.({ key: 'photo.loading.unreachable' });
     return { balanced: null, unbalanced: null, uncleaned: null };
   }
 

@@ -1,7 +1,15 @@
+/**
+ * Purpose:
+ *   Landing section: branded top bar, headline, call to action.
+ *
+ * Changes:
+ *   2026-12-22: Visible text moved to the i18n layer (src/i18n/en/flow.ts).
+ */
 import { motion } from 'framer-motion';
 import { Button } from '../ui/button';
 import { ChevronDown } from 'lucide-react';
 import { InfoNugget } from '../nuggets/InfoNugget';
+import { useI18n } from '@/i18n/LanguageContext';
 
 export type VizMode = 'reactive-bear' | 'shields' | 'thermometer';
 
@@ -12,6 +20,7 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ onGetStarted }: HeroSectionProps) {
+  const { t } = useI18n();
   const baseURL = (import.meta as any).env?.BASE_URL ?? '/';
   // Teal brand scheme (appliedAI): darker-teal title + accent on a light-teal
   // tint. Matches the footer accent in UnderTheHoodSection.
@@ -40,7 +49,7 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
           <div className="flex items-center gap-3 sm:gap-5">
             <img
               src={`${baseURL}images/brand/appliedai-logo.svg`}
-              alt="appliedAI Institute for Europe"
+              alt={t('flow.hero.alt.appliedai')}
               className="h-9 md:h-10 w-auto"
             />
             <span className="hidden sm:block h-8 w-px" style={{ background: S.divider }} />
@@ -48,16 +57,16 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
               className="hidden sm:block text-lg md:text-2xl font-bold tracking-tight"
               style={{ color: S.title, fontFamily: "'Work Sans', sans-serif", letterSpacing: '-0.01em' }}
             >
-              Medical AI Dashboard
+              {t('flow.hero.brand')}
             </span>
           </div>
           <div className="flex items-center gap-3 sm:gap-4">
             <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
-              Prototype
+              {t('flow.hero.prototype')}
             </span>
             <img
               src={`${baseURL}images/brand/baiaa-logo-black.svg`}
-              alt="Bavarian AI Act Accelerator"
+              alt={t('flow.hero.alt.baiaa')}
               className="h-8 md:h-9 w-auto opacity-90"
             />
           </div>
@@ -87,8 +96,8 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
             transition={{ duration: 0.6, delay: 0.5 }}
             className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground mb-6 leading-tight"
           >
-            <span className="whitespace-nowrap">Testing an AI</span>{' '}
-            <span className="text-gradient whitespace-nowrap">In Practice</span>
+            <span className="whitespace-nowrap">{t('flow.hero.title.a')}</span>{' '}
+            <span className="text-gradient whitespace-nowrap">{t('flow.hero.title.b')}</span>
           </motion.h1>
 
           <motion.p
@@ -97,9 +106,9 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
             transition={{ duration: 0.6, delay: 0.6 }}
             className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed"
           >
-            Can you tell a real tattoo from temporary tattoo?
+            {t('flow.hero.question')}
             <span className="mt-1 block font-semibold text-foreground">
-              So can an AI ... sometimes.
+              {t('flow.hero.answer')}
               <InfoNugget id="welcome" className="ml-2" />
             </span>
           </motion.p>
@@ -115,7 +124,7 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
               size="lg"
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-lg px-8 py-6 rounded-xl shadow-glow hover:shadow-[0_0_60px_hsl(175_55%_42%_/_0.3)] transition-all duration-300"
             >
-              Try it yourself
+              {t('flow.hero.cta')}
               <ChevronDown className="ml-2 animate-bounce-soft" />
             </Button>
           </motion.div>
@@ -131,7 +140,7 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
         className="absolute bottom-8 left-1/2 -translate-x-1/2 lg:-ml-16 xl:-ml-24"
       >
         <div className="flex flex-col items-center gap-2 text-muted-foreground">
-          <span className="text-sm font-medium">Scroll to begin</span>
+          <span className="text-sm font-medium">{t('flow.hero.scroll')}</span>
           <ChevronDown className="w-5 h-5 animate-bounce" />
         </div>
       </motion.div>

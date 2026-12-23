@@ -13,6 +13,7 @@
  *   - pages/Index.tsx (rendered from MDR step onwards)
  *
  * Changes:
+ *   2026-12-22: Window labels moved to the i18n layer (en/de).
  *   2026-03-02: Added currentStep prop for step-aware contextual content
  *   2026-03-02: Initial version with drag/minimise/expand mechanics
  */
@@ -23,6 +24,7 @@ import { Minimize2, Maximize2, ArrowLeftRight, ChevronUp, ChevronDown } from 'lu
 import { PiPContent } from './PiPContent';
 import type { Perspective } from '@/pages/Index';
 import type { RegState } from './RegulationMenu';
+import { useI18n } from '@/i18n/LanguageContext';
 
 type Step = 'hero' | 'mdr' | 'name' | 'photo' | 'results' | 'hood';
 
@@ -38,6 +40,7 @@ export function PiPWindow({ perspective, currentStep, classificationResult, appl
   // Start collapsed so the engineering-view panel doesn't cover the Under-the-
   // Hood cards on arrival. The user opens it from the small corner button when
   // they want the technical detail. (PiP only renders in the hood step now.)
+  const { t } = useI18n();
   const [isMinimized, setIsMinimized] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
   const constraintRef = useRef<HTMLDivElement>(null);
@@ -60,7 +63,7 @@ export function PiPWindow({ perspective, currentStep, classificationResult, appl
           >
             <Maximize2 className="w-4 h-4 text-slate-600" />
             <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-              {oppositePerspective === 'doctor' ? 'Doctor' : 'Engineer'} View
+              {oppositePerspective === 'doctor' ? t('results.pipw.doctorBtn') : t('results.pipw.engineerBtn')}
             </span>
           </button>
         </motion.div>
@@ -91,14 +94,14 @@ export function PiPWindow({ perspective, currentStep, classificationResult, appl
             <div className="flex items-center gap-2">
               <ArrowLeftRight className="w-4 h-4 text-slate-500" />
               <span className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                {oppositePerspective === 'doctor' ? 'Doctor View' : 'Engineer View'}
+                {oppositePerspective === 'doctor' ? t('results.pipw.doctorBtn') : t('results.pipw.engineerBtn')}
               </span>
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
                 className="p-1.5 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 rounded transition-colors"
-                title={isExpanded ? 'Collapse' : 'Expand'}
+                title={isExpanded ? t('results.pipw.collapse') : t('results.pipw.expand')}
               >
                 {isExpanded ? (
                   <ChevronDown className="w-4 h-4 text-slate-500" />
@@ -109,7 +112,7 @@ export function PiPWindow({ perspective, currentStep, classificationResult, appl
               <button
                 onClick={() => setIsMinimized(true)}
                 className="p-1.5 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 rounded transition-colors"
-                title="Minimize"
+                title={t('results.pipw.minimize')}
               >
                 <Minimize2 className="w-4 h-4 text-slate-500" />
               </button>
