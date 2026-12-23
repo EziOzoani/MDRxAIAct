@@ -338,7 +338,9 @@ export async function classifyAllTiers(
       return { balanced, unbalanced, uncleaned };
     }
     onLoadingMessage?.({ key: 'photo.loading.unreachable' });
-    return { balanced: null, unbalanced: null, uncleaned: null };
+    // Throw so the caller shows its "server unavailable" banner. Returning empty
+    // results would just clear the loading state and leave the user with nothing.
+    throw new Error('Cannot reach the classification server');
   }
 
   const settled = await Promise.allSettled(
