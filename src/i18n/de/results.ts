@@ -140,6 +140,7 @@ export const results: Record<keyof typeof en, string> = {
   "results.pip.p.trns": "Modellkarte und Datendokumentation öffentlich.",
   "results.pip.p.hum": "Ärztliche Bestätigung erforderlich.",
   "results.pip.on": "AN",
+  "results.pip.pp": "{n} Prozentpunkte",
   "results.pip.off": "AUS",
   "results.pip.short.real": "Als permanentes Tattoo klassifiziert.",
   "results.pip.short.sticker": "Als temporäres Abziehtattoo klassifiziert.",

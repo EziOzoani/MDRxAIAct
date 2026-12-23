@@ -24,7 +24,7 @@ export function LanguageToggle() {
     <div
       role="group"
       aria-label="Language / Sprache"
-      className="fixed left-3 top-[84px] z-[70] flex overflow-hidden rounded-full border border-primary/30 bg-background/90 text-xs font-bold shadow-soft backdrop-blur"
+      className="fixed left-3 top-[84px] z-[55] flex overflow-hidden rounded-full border border-primary/30 bg-background/90 text-xs font-bold shadow-soft backdrop-blur"
     >
       {opts.map((o) => (
         <button

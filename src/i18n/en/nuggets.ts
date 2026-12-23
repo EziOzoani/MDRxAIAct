@@ -34,7 +34,7 @@ export const nuggets = {
   'nuggets.hood.question': 'Can I update the model without redoing everything?',
   'nuggets.hood.have': 'Versioned data and models.',
   'nuggets.hood.adds': 'For systems that keep learning after release, changes you planned and documented at the initial conformity assessment are not a substantial modification. Any other substantial modification needs a new assessment. Check with your notified body.',
-  'nuggets.hood.takeaway': 'Every retrain is a release. Agree the update types in advance, such as new data or a retrain, and take that list to your notified body before the first update. Version the data and models, and keep a regression suite.',
+  'nuggets.hood.takeaway': 'Every retrain is a release. Define the update types in advance, such as new data or a retrain, and have them assessed as part of your initial conformity assessment. Version the data and models, and keep a regression suite.',
   'nuggets.hood.know': 'DVC and MLflow already version data and models.',
   'nuggets.protection.ce-marking.label': 'CE Marking',
   'nuggets.protection.ce-marking.description': 'Conformity assessment',

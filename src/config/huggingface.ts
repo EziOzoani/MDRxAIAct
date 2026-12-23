@@ -262,14 +262,27 @@ async function classifySingleTier(
 
   // Server failed — only simulate for example images, error for user uploads
   if (allowSimulation) {
-    onLoadingMessage?.({ key: 'photo.loading.simulation' });
-    const delay = 800 + Math.random() * 400;
-    await new Promise(resolve => setTimeout(resolve, delay));
-    const sim = createSmartSimulation(imageBlob, Math.round(performance.now() - startTime), tier);
-    return { ...sim, modelUsed: tier, skinToneMetrics: metrics };
+    return simulateTier(imageBlob, tier, onLoadingMessage);
   }
 
   throw new Error(lastError);
+}
+
+/**
+ * Offline stand-in for one model tier, used only for the example images
+ * (we know the expected answer) when the classification server cannot be used.
+ */
+async function simulateTier(
+  imageBlob: Blob,
+  tier: ModelTier,
+  onLoadingMessage?: LoadingCallback,
+): Promise<ClassificationResult> {
+  const startTime = performance.now();
+  onLoadingMessage?.({ key: 'photo.loading.simulation' });
+  const delay = 800 + Math.random() * 400;
+  await new Promise(resolve => setTimeout(resolve, delay));
+  const sim = createSmartSimulation(imageBlob, Math.round(performance.now() - startTime), tier);
+  return { ...sim, modelUsed: tier, skinToneMetrics: MODEL_CONFIG[tier].metrics };
 }
 
 /**
@@ -314,8 +327,20 @@ export async function classifyAllTiers(
     });
     if (!probe.ok) throw new Error(`health ${probe.status}`);
   } catch {
+    // Example images keep working offline: answer from the built-in simulation
+    // instead of waiting on a server that is not there. User uploads still get
+    // the clear "server unreachable" message, since a simulated answer for an
+    // unknown photo would be misleading.
+    if (allowSimulation) {
+      const [balanced, unbalanced, uncleaned] = await Promise.all(
+        tiers.map(tier => simulateTier(imageBlob, tier, onLoadingMessage)),
+      );
+      return { balanced, unbalanced, uncleaned };
+    }
     onLoadingMessage?.({ key: 'photo.loading.unreachable' });
-    return { balanced: null, unbalanced: null, uncleaned: null };
+    // Throw so the caller shows its "server unavailable" banner. Returning empty
+    // results would just clear the loading state and leave the user with nothing.
+    throw new Error('Cannot reach the classification server');
   }
 
   const settled = await Promise.allSettled(

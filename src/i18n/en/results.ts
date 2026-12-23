@@ -138,6 +138,7 @@ export const results = {
   'results.pip.p.trns': 'Model card and data docs public.',
   'results.pip.p.hum': 'Clinician confirmation required.',
   'results.pip.on': 'ON',
+  'results.pip.pp': '{n}%',
   'results.pip.off': 'OFF',
   'results.pip.short.real': 'Classified as a permanent tattoo.',
   'results.pip.short.sticker': 'Classified as a temporary transfer tattoo.',
